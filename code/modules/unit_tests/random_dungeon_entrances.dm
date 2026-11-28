@@ -10,6 +10,13 @@
 /// Footprint, spacing and zone type rules on scratch turfs.
 /datum/unit_test/random_dungeon_entrance_rules
 
+/// Deletes test grass along with the seed grass sometimes drops when deleted, which would block the footprint.
+/datum/unit_test/random_dungeon_entrance_rules/proc/remove_grass(obj/structure/flora/grass/grass)
+	var/turf/grass_turf = get_turf(grass)
+	qdel(grass)
+	for(var/obj/item/neuFarm/seed/mixed_seed/seed in grass_turf)
+		qdel(seed)
+
 /datum/unit_test/random_dungeon_entrance_rules/Run()
 	var/turf/corner = run_loc_floor_bottom_left
 	var/turf/center = locate(corner.x + 2, corner.y + 2, corner.z)
@@ -43,13 +50,13 @@
 	TEST_ASSERT(!rmh_dungeon_footprint_fault(center, zone, FALSE), "Grass on a south neighbour leaves the entrance uncovered.")
 	grass.forceMove(center)
 	TEST_ASSERT(!rmh_dungeon_clear_footprint(center, zone), "Grass on the centre tile must block it.")
-	qdel(grass)
+	remove_grass(grass)
 	var/obj/structure/flora/grass/bush/bush = allocate(/obj/structure/flora/grass/bush, south)
 	TEST_ASSERT(!bush.density, "The test bush should not be dense.")
 	TEST_ASSERT(rmh_dungeon_clear_footprint(center, zone), "A bush south of the centre should be allowed.")
 	bush.forceMove(north)
 	TEST_ASSERT(!rmh_dungeon_clear_footprint(center, zone), "A tall bush north of the centre would hide the entrance and must block it.")
-	qdel(bush)
+	remove_grass(bush)
 	var/obj/structure/flora/tree/tree = allocate(/obj/structure/flora/tree, south)
 	TEST_ASSERT(tree.density, "The test tree should be dense.")
 	TEST_ASSERT(!rmh_dungeon_clear_footprint(center, zone), "A dense tree on a neighbour tile must block it.")
@@ -60,7 +67,7 @@
 	qdel(bench)
 	var/obj/structure/flora/grass/herb/urtica/herb = allocate(/obj/structure/flora/grass/herb/urtica, south)
 	TEST_ASSERT(!rmh_dungeon_clear_footprint(center, zone), "A harvestable herb, a grass subtype, must still block a neighbour tile.")
-	qdel(herb)
+	remove_grass(herb)
 	TEST_ASSERT(rmh_dungeon_clear_footprint(center, zone), "Removing the obstacles should clear the footprint again.")
 	edge.ChangeTurf(/turf/open/floor/dirt/road)
 	TEST_ASSERT(!rmh_dungeon_clear_footprint(center, zone), "A road tile in the footprint must block it.")
