@@ -819,14 +819,14 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/structure/fermentation_keg/whitewine
-	desc = "A barrel that contains a Darkholdian luxury. A sweeter tasting wine that often serves to highlight and enhance savoury notes. The rarer the vintage, the harder the find. The names of the ingredients often grow more ostentatious the closer you get to the capital."
+	desc = "A barrel of Amnian Dessert Wine. A sweet wine from the vineyards of Amn, best enjoyed slowly after a generous meal."
 
 /obj/structure/fermentation_keg/whitewine/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/whitewine,900)
 
 /obj/structure/fermentation_keg/redwine
-	desc = "A barrel that contains a Darkholdian luxury. It was originally served as part of Psydonic communion, eventually becoming wildly enjoyed within Darkhold to the point of being oft paired with EVERY meal."
+	desc = "A barrel of Farlindell Red. A red wine from the halfling vineyards of Tethyr's Purple Hills, carrying the pleasant character of the southern countryside."
 
 /obj/structure/fermentation_keg/redwine/Initialize()
 	. = ..()
