@@ -36,7 +36,8 @@
 		TRAIT_NOPAIN,
 		TRAIT_TOXIMMUNE,
 		TRAIT_NOSLEEP,
-		TRAIT_SHOCKIMMUNE
+		TRAIT_SHOCKIMMUNE,
+		TRAIT_NO_ORGAN_PROCESS,
 	)
 
 
@@ -71,7 +72,8 @@
 
 	spawned.regenerate_limb(BODY_ZONE_R_ARM)
 	spawned.regenerate_limb(BODY_ZONE_L_ARM)
-	spawned.skeletonize()
+	// Lethal skeletonizing goes to the defeat system, which knocks the player out and leaves the chest flesh.
+	spawned.skeletonize(FALSE)
 	spawned.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
 	spawned.update_a_intents()
 	spawned.grant_undead_eyes()

@@ -14033,6 +14033,15 @@
 /obj/machinery/light/fueled/firebowl/standing,
 /turf/open/floor/church/gold,
 /area/indoors/town/rmh/bank)
+"bJC" = (
+/obj/structure/bars/passage{
+	density = 0;
+	icon_state = "passage1";
+	redstone_id = "southgate1"
+	},
+/obj/effect/landmark/siege_objective,
+/turf/open/floor/metal,
+/area/indoors/cave/rmh_cave/central)
 "bJH" = (
 /obj/structure/carpet/blue,
 /turf/open/floor/tile/brick,
@@ -21925,6 +21934,10 @@
 /obj/structure/spider/stickyweb/solo,
 /turf/open/floor/church,
 /area/under/rmh_dungeon/underdarkmaze)
+"eBa" = (
+/obj/effect/landmark/siege_start,
+/turf/open/floor/grass/cold/winter,
+/area/outdoors/rmh_field/east)
 "eBl" = (
 /obj/structure/door/weak/bolt{
 	name = "Bedroom";
@@ -36843,6 +36856,11 @@
 /obj/effect/decal/cleanable/debris/wood,
 /turf/open/floor/ruinedwood/turned/darker,
 /area/indoors/town/rmh/windmill)
+"kvK" = (
+/obj/structure/flora/grass/both,
+/obj/effect/landmark/siege_start,
+/turf/open/floor/grass/cold/winter,
+/area/outdoors/rmh_field/north_mountain)
 "kvT" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -40829,6 +40847,10 @@
 "lXp" = (
 /turf/closed/wall/mineral/wooddark/horizontal,
 /area/indoors/town/rmh)
+"lXD" = (
+/obj/effect/landmark/siege_start,
+/turf/open/floor/grass/cold/winter,
+/area/outdoors/rmh_field/west)
 "lXQ" = (
 /obj/structure/closet/crate/chest{
 	name = "Evidence Storage"
@@ -67956,6 +67978,11 @@
 /obj/structure/window/solid,
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/crafters_guild)
+"wqU" = (
+/obj/effect/decal/alizeria/decals/wooddecal4,
+/obj/structure/fake_machine/slotmachine,
+/turf/open/floor/ruinedwood,
+/area/indoors/town/rmh/tavern)
 "wqY" = (
 /obj/structure/handcart,
 /turf/open/floor/cobblerock,
@@ -206337,7 +206364,7 @@ jJs
 scr
 scr
 jJs
-jJs
+lXD
 jJs
 jJs
 mOI
@@ -212369,7 +212396,7 @@ ill
 xCo
 wNS
 oVm
-qJn
+wqU
 ovG
 hvW
 vbF
@@ -242208,7 +242235,7 @@ aBj
 aBj
 axT
 axT
-axT
+bJC
 axT
 aBj
 aBj
@@ -261359,7 +261386,7 @@ kOM
 pug
 pug
 kGC
-jHG
+kvK
 jHG
 jHG
 jHG
@@ -266601,7 +266628,7 @@ cjI
 cjI
 pPw
 cjI
-pPw
+eBa
 dVx
 pPw
 eao

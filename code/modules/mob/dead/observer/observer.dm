@@ -488,27 +488,30 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	log_game("[key_name(usr)] used abandon mob.")
 
 	to_chat(src, "<span class='info'>Returned to lobby successfully.</span>")
+	send_to_lobby()
 
+/// Swaps this ghost for a fresh lobby mob without respawn or spectate timers; returns it, or null if the client left.
+/mob/dead/observer/proc/send_to_lobby()
 	if(!client)
-		log_game("[key_name(usr)] AM failed due to disconnect.")
+		log_game("[key_name(src)] AM failed due to disconnect.")
 		return
 	client.screen.Cut()
 	client.screen += client.void
 	remove_client_colour(/datum/client_colour/monochrome)
 	if(!client)
-		log_game("[key_name(usr)] AM failed due to disconnect.")
+		log_game("[key_name(src)] AM failed due to disconnect.")
 		return
 
 	var/mob/dead/new_player/M = new /mob/dead/new_player()
 	if(!client)
-		log_game("[key_name(usr)] AM failed due to disconnect.")
+		log_game("[key_name(src)] AM failed due to disconnect.")
 		qdel(M)
 		return
 
 	M.key = key
 	// The empty ghost would otherwise linger for the rest of the round.
 	qdel(src)
-//	M.Login()	//wat
+	return M
 
 /mob/dead/observer/verb/stay_dead()
 	set category = "Spirit"
@@ -800,18 +803,6 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	for (var/mob/dead/observer/O in GLOB.player_list)
 		O.updateghostimages()
-
-/mob/dead/observer/proc/horde_respawn()
-	if(istype(src, /mob/dead/observer/rogue/arcaneeye))
-		return
-	var/bt = world.time
-	SEND_SOUND(src, sound('sound/misc/notice (2).ogg'))
-	if(alert(src, "You have been summoned to destroy Rivermist Hollow!", "Join the Horde", "Yes", "No") == "Yes")
-		if(world.time > bt + 5 MINUTES)
-			to_chat(src, "<span class='warning'>Too late.</span>")
-			return FALSE
-		returntolobby(RESPAWNTIME*-1)
-
 
 /mob/dead/observer/proc/updateghostimages()
 	if (!client)
