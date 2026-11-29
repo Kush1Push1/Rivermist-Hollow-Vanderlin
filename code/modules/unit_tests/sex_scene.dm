@@ -338,6 +338,38 @@
 	action.stop_runtime()
 	TEST_ASSERT(QDELETED(action), "the moved action should still stop cleanly")
 
+/// Tearing free wards the target against other casters' Mage Hands, but not against their own.
+/datum/unit_test/mage_hand_tear_free_wards_target/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/other_caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the tether should start")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+	TEST_ASSERT_NOTNULL(context, "the caster's scene should index the tether")
+
+	context.tear_free(target)
+	TEST_ASSERT(QDELETED(context), "tearing free should end the tether")
+	TEST_ASSERT_NOTNULL(target.has_status_effect(/datum/status_effect/mage_hand_ward), "tearing free should ward the target")
+	TEST_ASSERT(!start_mage_hand_tether(other_caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the ward should refuse another caster's hand")
+	TEST_ASSERT(start_mage_hand_tether(target, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the ward should not refuse the target's own hand")
+	clear_mage_hand_tethers_for(target)
+
+/// A caster's Mage Hand on themself opens partner-only acts on their own body.
+/datum/unit_test/mage_hand_self_tether_allows_partner_acts/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(start_mage_hand_tether(caster, caster, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the self tether should start")
+	var/datum/sex_scene_controller/controller = caster.open_sex_scene(caster, show_ui = FALSE)
+	TEST_ASSERT_NOTNULL(controller, "the caster should hold a scene on themself")
+
+	var/datum/sex_action_proposal/proposal = controller.create_action_proposal(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT(proposal.action.shows_on_menu(caster, caster), "one's own Mage Hand should offer rubbing one's own body")
+	qdel(proposal)
+
+	clear_mage_hand_tethers_for(caster)
+	proposal = controller.create_action_proposal(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT(!proposal.action.shows_on_menu(caster, caster), "without the hand, rubbing a body stays a partner act")
+	qdel(proposal)
+
 /datum/unit_test/sex_scene_recognizes_spitroast_pattern/Run()
 	var/mob/living/carbon/human/focus = allocate(/mob/living/carbon/human)
 	var/mob/living/carbon/human/oral_partner = allocate(/mob/living/carbon/human)

@@ -59,7 +59,7 @@
 /obj/item/gun/ballistic/revolver/grenadelauncher/pistol/musket/umbrella/getonmobprop(tag)
 	switch(tag)
 		if("onback")
-			return list("shrink" = 1,"sx" = 0,"sy" = -1,"nx" = 0,"ny" = -1,"wx" = 3,"wy" = -1,"ex" = -2,"ey" = -1,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)
+			return list("shrink" = 0.6875,"sx" = 0,"sy" = 1,"nx" = 0,"ny" = 1,"wx" = 2,"wy" = 1,"ex" = -1,"ey" = 1,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)
 		if("onbelt")
 			return list("shrink" = 0.5,"sx" = -5,"sy" = -4,"nx" = 5,"ny" = -4,"wx" = 0,"wy" = -4,"ex" = 1,"ey" = -4,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 	return ..()

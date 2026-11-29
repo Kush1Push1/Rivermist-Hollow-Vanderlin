@@ -72,13 +72,13 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_GROIN
 
 /datum/sex_action/masturbate/other/slap_balls/shows_on_menu(mob/living/user, mob/living/target)
-	return user != target && target.has_testicles()
+	return reaches_as_partner(user, target) && target.has_testicles()
 
 /datum/sex_action/masturbate/other/slap_balls/can_perform(mob/living/user, mob/living/target)
 	. = ..()
 	if(!.)
 		return FALSE
-	if(user == target || !target.has_testicles())
+	if(!reaches_as_partner(user, target) || !target.has_testicles())
 		return FALSE
 	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_GROIN, TRUE))
 		return FALSE

@@ -794,6 +794,10 @@
 /datum/sex_action/proc/can_mage_hand_reach(mob/living/user, mob/living/target)
 	return user == action_user && target == action_target && can_remote_interact()
 
+/// Partner-only acts accept the user as their own target while the user's Mage Hand is on themself.
+/datum/sex_action/proc/reaches_as_partner(mob/living/user, mob/living/target)
+	return user != target || can_mage_hand_reach(user, target)
+
 /datum/sex_action/proc/get_valid_remote_context()
 	if(!remote_context || QDELETED(remote_context))
 		remote_context = null

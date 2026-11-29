@@ -12,7 +12,7 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_BUTT
 
 /datum/sex_action/spanking/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	return TRUE
 
@@ -22,7 +22,7 @@
 		return FALSE
 	if(!find_available_hand(user))
 		return FALSE
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!user.Adjacent(target) && !can_mage_hand_reach(user, target))
 		return FALSE

@@ -101,7 +101,7 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_GROIN
 
 /datum/sex_action/collect_fluid/other/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!get_free_organ(target, ORGAN_SLOT_PENIS) && !get_free_organ(target, ORGAN_SLOT_VAGINA))
 		return FALSE
@@ -113,7 +113,7 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!get_held_container(user))
 		return FALSE

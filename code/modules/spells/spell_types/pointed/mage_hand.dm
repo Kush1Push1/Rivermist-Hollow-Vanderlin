@@ -1,9 +1,9 @@
 /datum/action/cooldown/spell/mage_hand
 	name = "Mage Hand"
-	desc = "Shape an arcyne hand that can touch a visible living target from afar."
+	desc = "Shape an arcyne hand that can touch a visible living target from afar, or yourself."
 	button_icon_state = "prestidigitation"
-	self_cast_possible = FALSE
-	cast_range = 7
+	self_cast_possible = TRUE
+	cast_range = 14
 
 	point_cost = 2
 	school = SCHOOL_TRANSMUTATION
@@ -37,13 +37,16 @@
 
 	var/mob/living/caster = owner
 	var/mob/living/target = cast_on
-	if(target == caster)
-		return FALSE
 	if(QDELETED(target) || target.stat == DEAD)
 		return FALSE
+	if(target == caster)
+		return TRUE
 	if(get_dist(caster, target) > cast_range)
 		return FALSE
 	if(!can_see(caster, target, cast_range))
+		return FALSE
+	if(is_mage_hand_warded(caster, target))
+		owner.balloon_alert(owner, "the hand won't take hold!")
 		return FALSE
 	return TRUE
 
@@ -53,7 +56,15 @@
 	if(!caster || !cast_on || !is_valid_target(cast_on))
 		return
 
-	if(!start_mage_hand_tether(caster, cast_on, tether_duration, cast_range, TRUE, TRUE, TRUE))
+	// Casting needs sight; keeping the hand only needs range.
+	if(!start_mage_hand_tether(caster, cast_on, tether_duration, cast_range, TRUE, FALSE, TRUE))
+		return
+
+	if(cast_on == caster)
+		caster.visible_message(
+			span_notice("A ghostly blue hand shimmers around [caster]."),
+			span_notice("A ghostly hand takes shape at my side."),
+		)
 		return
 
 	to_chat(caster, span_notice("I send a ghostly hand toward [cast_on]."))
@@ -62,14 +73,16 @@
 		span_notice("A ghostly blue hand shimmers around me."),
 	)
 
-/proc/start_mage_hand_tether(mob/living/caster, mob/living/target, duration = 2 MINUTES, range = 7, requires_range = TRUE, requires_line_of_sight = TRUE, show_ui = TRUE)
-	if(!caster || !target || caster == target)
+/proc/start_mage_hand_tether(mob/living/caster, mob/living/target, duration = 2 MINUTES, range = 7, requires_range = TRUE, requires_line_of_sight = FALSE, show_ui = TRUE)
+	if(!caster || !target)
 		return FALSE
 	if(QDELETED(caster) || QDELETED(target))
 		return FALSE
 	if(caster.stat != CONSCIOUS || target.stat == DEAD)
 		return FALSE
 	if(!caster.loc || !target.loc)
+		return FALSE
+	if(is_mage_hand_warded(caster, target))
 		return FALSE
 
 	clear_mage_hand_tethers_for(caster)
@@ -86,6 +99,12 @@
 		scene_controller.show_ui()
 	return TRUE
 
+/// TRUE while the target recently tore free of a Mage Hand. Never blocks a caster's hand on themself.
+/proc/is_mage_hand_warded(mob/living/caster, mob/living/target)
+	if(!target || caster == target)
+		return FALSE
+	return !!target.has_status_effect(/datum/status_effect/mage_hand_ward)
+
 /proc/can_start_scrying_mage_hand(mob/living/caster, mob/living/target)
 	if(!caster || !target || caster == target)
 		return FALSE
@@ -94,6 +113,8 @@
 	if(caster.stat != CONSCIOUS || target.stat == DEAD)
 		return FALSE
 	if(!caster.loc || !target.loc)
+		return FALSE
+	if(is_mage_hand_warded(caster, target))
 		return FALSE
 	var/datum/action/cooldown/spell/mage_hand/mage_hand = caster.get_spell(/datum/action/cooldown/spell/mage_hand, TRUE)
 	if(!mage_hand?.can_scrying)
@@ -109,3 +130,31 @@
 	to_chat(caster, span_notice("I send a ghostly hand through my scrying vision toward [target]."))
 	to_chat(target, span_notice("A ghostly blue hand shimmers around me."))
 	return TRUE
+
+/// Button on a scrying vision for casters who can project Mage Hand through it.
+/datum/action/scrying_mage_hand
+	name = "Reach With Mage Hand"
+	desc = "Project Mage Hand through this scrying vision."
+	button_icon_state = "prestidigitation"
+
+/datum/action/scrying_mage_hand/Trigger(trigger_flags)
+	. = ..()
+	if(!.)
+		return FALSE
+	var/mob/dead/observer/screye/vision = owner
+	if(!istype(vision))
+		return FALSE
+	// Target selection waits on player input.
+	INVOKE_ASYNC(vision, TYPE_PROC_REF(/mob/dead/observer/screye, reach_with_mage_hand))
+	return TRUE
+
+/// Left on someone who tore free of a Mage Hand. No Mage Hand of another can take hold of them until it fades.
+/datum/status_effect/mage_hand_ward
+	id = "mage_hand_ward"
+	duration = 5 MINUTES
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/buff/mage_hand_ward
+
+/atom/movable/screen/alert/status_effect/buff/mage_hand_ward
+	name = "Hand-Warded"
+	desc = "I tore free of a ghostly hand. No such hand can take hold of me for a while."

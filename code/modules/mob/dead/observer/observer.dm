@@ -119,7 +119,13 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 
 /mob/dead/observer/screye/Initialize()
 	. = ..()
+	var/mob/living/caster = get_scrying_mage_hand_caster()
+	var/datum/action/cooldown/spell/mage_hand/mage_hand = caster?.get_spell(/datum/action/cooldown/spell/mage_hand, TRUE)
+	if(!mage_hand?.can_scrying)
+		return
 	add_verb(src, /mob/dead/observer/screye/proc/reach_with_mage_hand)
+	var/datum/action/scrying_mage_hand/reach = new(src)
+	reach.Grant(src)
 
 /mob/dead/observer/screye/blackmirror
 	sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
@@ -159,11 +165,17 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 		to_chat(src, span_warning("No living target is close enough to this vision."))
 		return
 
-	var/mob/living/target = input(src, "Reach toward whom?", "Scrying Mage Hand") as null|anything in targets
+	// The vision is brief, so a lone candidate skips the prompt.
+	var/mob/living/target = targets[1]
+	if(length(targets) > 1)
+		target = input(src, "Reach toward whom?", "Scrying Mage Hand") as null|anything in targets
 	if(!target || !client)
 		return
 	if(!(target in view(client.view, src)))
 		to_chat(src, span_warning("[target] is no longer within this vision."))
+		return
+	if(is_mage_hand_warded(caster, target))
+		to_chat(src, span_warning("[target] tore free of a ghostly hand not long ago. Mine will not take hold."))
 		return
 	if(!can_start_scrying_mage_hand(caster, target))
 		to_chat(src, span_warning("I can't project Mage Hand toward [target]."))
