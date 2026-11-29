@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/mage_hand
 	name = "Mage Hand"
-	desc = "Shape an arcyne hand that can touch a visible living target from afar, or yourself."
+	desc = "Shape an arcyne hand that can touch a visible living target from afar, or yourself. Cast on a loose object, it holds the object for you to float about or work from afar."
 	button_icon_state = "prestidigitation"
 	self_cast_possible = TRUE
 	cast_range = 14
@@ -19,6 +19,8 @@
 
 	var/tether_duration = 2 MINUTES
 	var/can_scrying = FALSE
+	/// Cost of taking hold of an object. Grabs skip the cooldown.
+	var/grab_cost = 15
 
 /datum/action/cooldown/spell/mage_hand/scrying
 	name = "Scrying Mage Hand"
@@ -32,6 +34,8 @@
 		return FALSE
 	if(!owner || !isliving(owner))
 		return FALSE
+	if(isobj(cast_on))
+		return is_valid_grab_target(cast_on)
 	if(!isliving(cast_on))
 		return FALSE
 
@@ -50,10 +54,42 @@
 		return FALSE
 	return TRUE
 
-/datum/action/cooldown/spell/mage_hand/cast(mob/living/cast_on)
+/datum/action/cooldown/spell/mage_hand/proc/is_valid_grab_target(obj/target)
+	if(get_dist(owner, target) > cast_range || !can_see(owner, target, cast_range))
+		return FALSE
+	if(!can_tk_hold(target))
+		owner.balloon_alert(owner, "the hand can't hold that!")
+		return FALSE
+	if(HAS_TRAIT(target, TRAIT_TELEKINESIS_CONTROLLED))
+		owner.balloon_alert(owner, "already held!")
+		return FALSE
+	// A new grab replaces the old one, so its hand counts as free.
+	if(!length(owner.get_empty_held_indexes()) && !(locate(/obj/item/tk_grab) in owner.held_items))
+		owner.balloon_alert(owner, "need a free hand!")
+		return FALSE
+	return TRUE
+
+/datum/action/cooldown/spell/mage_hand/before_cast(atom/cast_on)
+	. = ..()
+	if(. & SPELL_CANCEL_CAST)
+		return
+	// Grabs pay their own smaller cost in cast() and leave the cooldown to tethers.
+	if(isobj(cast_on))
+		. |= SPELL_NO_IMMEDIATE_COOLDOWN | SPELL_NO_IMMEDIATE_COST
+
+/datum/action/cooldown/spell/mage_hand/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/caster = owner
 	if(!caster || !cast_on || !is_valid_target(cast_on))
+		return
+
+	if(isobj(cast_on))
+		if(!start_mage_hand_grab(caster, cast_on, cast_range))
+			return
+		var/spent_cost = invoke_cost(grab_cost)
+		if(spent_cost)
+			handle_exp(spent_cost)
+		to_chat(caster, span_notice("A ghostly hand takes hold of [cast_on]."))
 		return
 
 	// Casting needs sight; keeping the hand only needs range.
@@ -97,6 +133,23 @@
 	context.send_resist_prompt(TRUE)
 	if(show_ui)
 		scene_controller.show_ui()
+	return TRUE
+
+/// Puts a ghostly hand holding `target` in the caster's hand. The caster only ever holds one; a new grab replaces the old.
+/proc/start_mage_hand_grab(mob/living/caster, obj/target, range = 7)
+	if(!caster || caster.stat != CONSCIOUS || !can_tk_hold(target) || HAS_TRAIT(target, TRAIT_TELEKINESIS_CONTROLLED))
+		return FALSE
+	for(var/obj/item/tk_grab/old_grab in caster.held_items)
+		qdel(old_grab)
+	var/obj/item/tk_grab/grab = new(caster.drop_location())
+	grab.tk_user = caster
+	grab.max_range = range
+	if(!caster.put_in_active_hand(grab) && !caster.put_in_hands(grab))
+		qdel(grab)
+		return FALSE
+	if(!grab.focus_object(target))
+		qdel(grab)
+		return FALSE
 	return TRUE
 
 /// TRUE while the target recently tore free of a Mage Hand. Never blocks a caster's hand on themself.

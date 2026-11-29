@@ -596,6 +596,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_NOEMBED "noembed"
 /// Can't be teleported
 #define TRAIT_NO_TELEPORT "no-teleport" //you just can't
+/// Held from afar by a telekinetic grab, so no second grab can take it.
+#define TRAIT_TELEKINESIS_CONTROLLED "telekinesis_controlled"
 #define TRAIT_NEEDS_QUENCH "Needs Quenching"
 /// Properly wielded two handed item
 #define TRAIT_WIELDED "wielded"
