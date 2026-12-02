@@ -310,7 +310,12 @@ const en = {
   statBonusTip:
     'Put this bonus on one stat. The two bonuses go on different stats.',
   statRulesHint:
-    'Each stat starts at {free} and points raise it to {max}. A step costs 1 point up to {steep} and 2 points after. Going below {free} gives nothing back. Put +{major} and +{minor} on two different stats.',
+    'Each stat starts at {free} and points raise it to {max}. A step costs 1 point up to {steep}, 2 points to {steeper} and 3 points after. Going below {free} gives nothing back. Put +{major} and +{minor} on two different stats.',
+  fortuneNotBought: 'Not bought',
+  fortuneBase: 'base',
+  fortuneHint:
+    'Fortune is not bought. Your race sets it, your role can add to it, and chance moves it 1 up or down each time you arrive.',
+  fortuneFromRaceHint: 'Fortune this race gives. It is not bought with points.',
   impressionTitle: 'Impression',
   impressionNow: 'Your impression',
   impressionPoor: 'Poor',
@@ -909,7 +914,13 @@ const ru: CharacterCreatorStrings = {
   statBonusTip:
     'Поставьте этот бонус на одну характеристику. Два бонуса ставятся на разные характеристики.',
   statRulesHint:
-    'Каждая характеристика начинается с {free}, очки поднимают её до {max}. Шаг стоит 1 очко до {steep} и 2 очка выше. Снижение ниже {free} ничего не возвращает. Поставьте +{major} и +{minor} на две разные характеристики.',
+    'Каждая характеристика начинается с {free}, очки поднимают её до {max}. Шаг стоит 1 очко до {steep}, 2 очка до {steeper} и 3 очка выше. Снижение ниже {free} ничего не возвращает. Поставьте +{major} и +{minor} на две разные характеристики.',
+  fortuneNotBought: 'Не покупается',
+  fortuneBase: 'основа',
+  fortuneHint:
+    'Удача не покупается. Её задаёт раса, роль может её прибавить, а случай сдвигает её на 1 вверх или вниз при каждом появлении.',
+  fortuneFromRaceHint:
+    'Удача, которую даёт эта раса. За очки она не покупается.',
   impressionTitle: 'Облик',
   impressionNow: 'Ваш облик',
   impressionPoor: 'Отталкивающий',

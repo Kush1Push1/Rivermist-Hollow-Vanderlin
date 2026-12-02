@@ -256,15 +256,26 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 			"value" = value,
 		))
 
-/// What a species gives a creator-made character's stats: extra stat points, if any.
+/// What a species gives a creator-made character's stats: extra stat points and its Fortune.
 /datum/preferences/proc/character_setup_species_stat_modifiers(datum/species/species)
-	if(!species?.creator_stat_points)
-		return list()
-	return list(list(
-		"name" = "Stat points",
-		"label" = "PTS",
-		"value" = species.creator_stat_points,
-	))
+	. = list()
+	if(!species)
+		return
+	if(species.creator_stat_points)
+		. += list(list(
+			"name" = "Stat points",
+			"label" = "PTS",
+			"value" = species.creator_stat_points,
+		))
+	var/fortune = sheet_fortune(species.get_gender_attribute_sheet(read_preference(/datum/preference/choiced/gender)))
+	if(fortune)
+		var/datum/attribute/stat/stat = GET_ATTRIBUTE_DATUM(STAT_FORTUNE)
+		. += list(list(
+			"name" = stat ? stat.name : "Fortune",
+			"label" = stat ? stat.shorthand : STATKEY_LCK,
+			"value" = fortune,
+			"fortune" = TRUE,
+		))
 
 /datum/preferences/proc/character_setup_age_sheet_type(age_name)
 	switch(age_name)

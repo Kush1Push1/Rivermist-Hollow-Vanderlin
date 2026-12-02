@@ -9,14 +9,12 @@
 	mob_overlay_icon = 'modular_rmh/icons/clothing/vladegeg/onmob/heels.dmi'
 	icon_state = "heels"
 	item_state = "heels"
-	misc_flags = CRAFTING_TEST_EXCLUDE //add crafing later
 	heeled = TRUE
 
 /obj/item/clothing/shoes/heels/color
 	name = "heels"
 	icon_state = "heels_color"
 	item_state = "heels_color"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /// Turns heels on or off, updating a current wearer. Returns TRUE if the state changed.
 /obj/item/clothing/shoes/proc/set_heeled(new_heeled)
@@ -105,3 +103,17 @@
 		worn_shoes.roll_heel_trip(source)
 
 #undef HEEL_TRIP_CHANCE
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/leather/heels
+	name = "black heels"
+	output = /obj/item/clothing/shoes/heels
+	requirements = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	category = "Shoes"
+
+/datum/repeatable_crafting_recipe/leather/heels/color
+	name = "colorable heels"
+	output = /obj/item/clothing/shoes/heels/color

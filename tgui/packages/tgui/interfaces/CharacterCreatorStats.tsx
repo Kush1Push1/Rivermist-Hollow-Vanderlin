@@ -1,5 +1,5 @@
-// Stat editor of the Character Creator: a point budget spent on the eight stats,
-// two bonuses, and the examine lines for the impression Charisma gives.
+// Stat editor of the Character Creator: a point budget spent on seven stats,
+// two bonuses, the Fortune the race gives, and the examine lines for the impression Charisma gives.
 
 import { Fragment, useState } from 'react';
 import { DmIcon } from 'tgui-core/components';
@@ -37,6 +37,20 @@ export type StatPoints = {
   text_poor: string;
   /** Unspent points and bonuses are spread at random at spawn. */
   auto: boolean | number;
+  fortune?: FortuneRow;
+};
+/** Fortune is not bought: the race, origin and age set it here, the role and chance add to it at spawn. */
+export type FortuneRow = {
+  name: string;
+  desc?: string;
+  icon?: string | null;
+  icon_state?: string | null;
+  label: string;
+  base: number;
+  race: number;
+  origin: number;
+  age: number;
+  total: number;
 };
 export type StatRules = {
   floor: number;
@@ -44,6 +58,8 @@ export type StatRules = {
   max: number;
   /** Steps above this value cost two points. */
   steep: number;
+  /** Steps above this value cost three points. */
+  steeper: number;
   bonus_major: number;
   bonus_minor: number;
   poor_max: number;
@@ -95,6 +111,75 @@ export const StatParts = (props: {
         </div>
       ) : null}
     </>
+  );
+};
+
+/** Tooltip body for Fortune: its description, what it is made of, and what still changes it. */
+export const FortuneParts = (props: {
+  fortune: FortuneRow;
+  labels: CharacterCreatorStrings;
+}) => {
+  const { fortune } = props;
+  const L = props.labels;
+  return (
+    <>
+      {fortune.desc ? (
+        <div style={{ marginBottom: 6 }}>{fortune.desc}</div>
+      ) : null}
+      <div className="cc-tip-label">{L.statParts}:</div>
+      <div>
+        {fortune.base} {L.fortuneBase}
+      </div>
+      {fortune.race ? (
+        <div>
+          {signed(fortune.race)} {L.statFromRace}
+        </div>
+      ) : null}
+      {fortune.origin ? (
+        <div>
+          {signed(fortune.origin)} {L.statOrigin}
+        </div>
+      ) : null}
+      {fortune.age ? (
+        <div>
+          {signed(fortune.age)} {L.statAge}
+        </div>
+      ) : null}
+      <div style={{ marginTop: 6 }}>{L.fortuneHint}</div>
+    </>
+  );
+};
+
+/** Fortune's icon and name, for the stat editor and the summary card. */
+const FortuneIcon = (props: { fortune: FortuneRow }) =>
+  props.fortune.icon && props.fortune.icon_state ? (
+    <DmIcon
+      icon={props.fortune.icon}
+      icon_state={props.fortune.icon_state}
+      width="18px"
+      height="18px"
+      fallback={<span />}
+    />
+  ) : null;
+
+/** Fortune as a tile of the summary card, next to the bought stats. */
+export const FortuneTile = (props: {
+  fortune: FortuneRow;
+  labels: CharacterCreatorStrings;
+}) => {
+  const { fortune } = props;
+  const L = props.labels;
+  return (
+    <Tip
+      className="cc-stat"
+      title={`${fortune.name} (${fortune.total})`}
+      subtitle={L.ability}
+      body={<FortuneParts fortune={fortune} labels={L} />}
+    >
+      <FortuneIcon fortune={fortune} />
+      <div className="cc-stat-label">{fortune.label}</div>
+      <div className="cc-stat-value">{fortune.total}</div>
+    </Tip>
   );
 };
 
@@ -297,12 +382,34 @@ export const StatEditor = (props: {
             </Fragment>
           );
         })}
+        {points.fortune ? (
+          <>
+            <div className="cc-se-name">
+              <Tip
+                className="cc-se-name-tip"
+                title={`${points.fortune.name} (${points.fortune.total})`}
+                subtitle={L.ability}
+                body={<FortuneParts fortune={points.fortune} labels={L} />}
+              >
+                <FortuneIcon fortune={points.fortune} />
+                {points.fortune.name}
+              </Tip>
+            </div>
+            <div className="cc-muted" style={{ gridColumn: 'span 2' }}>
+              {L.fortuneNotBought}
+            </div>
+            <div className="cc-stat-value cc-se-total">
+              {points.fortune.total}
+            </div>
+          </>
+        ) : null}
       </div>
       <div className="cc-hint">
         {fill(L.statRulesHint, {
           free: rules.free,
           max: rules.max,
           steep: rules.steep,
+          steeper: rules.steeper,
           major: rules.bonus_major,
           minor: rules.bonus_minor,
         })}

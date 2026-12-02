@@ -219,7 +219,7 @@
 #define UNDERWEAR_STEAL_TIME_MULT 2
 
 
-// Character creator stats: a point budget spent on the eight stats, plus two bonuses.
+// Character creator stats: a point budget spent on seven stats, plus two bonuses. Fortune is not bought.
 
 /// Points a character spends on stats in the character creator. Some species add to it.
 #define STAT_ALLOC_BUDGET 26
@@ -228,7 +228,9 @@
 /// Highest value points can buy. The two bonuses go on top.
 #define STAT_ALLOC_BUY_MAX 15
 /// Each step above this value costs two points instead of one.
-#define STAT_ALLOC_STEEP_ABOVE 13
+#define STAT_ALLOC_STEEP_ABOVE 12
+/// Each step above this value costs three points.
+#define STAT_ALLOC_STEEPER_ABOVE 13
 /// Lowest value a player can set.
 #define STAT_ALLOC_FLOOR 3
 /// Value of every stat on a character with no saved choice.

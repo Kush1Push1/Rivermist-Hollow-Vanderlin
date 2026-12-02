@@ -7,7 +7,6 @@
 
 	var/list/heel_types = list(
 		/obj/item/clothing/shoes/heels/color,
-		/obj/item/clothing/shoes/heels/courtphysician/female,
 		/obj/item/clothing/shoes/courtphysician/female,
 		/obj/item/clothing/shoes/simpleshoes/heels,
 		/obj/item/clothing/shoes/simpleshoes/heels/donator_gold,

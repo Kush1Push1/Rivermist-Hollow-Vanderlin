@@ -1,6 +1,7 @@
 // Character creator stats: the saved choices, their rules, and the creator's data and actions.
 
 /// Stats a player sets in the creator, in menu order: save key = stat typepath.
+/// Fortune is not one of them: the species, the job and chance set it.
 GLOBAL_LIST_INIT(stat_alloc_keys, list(
 	STATKEY_STR = STAT_STRENGTH,
 	STATKEY_SPD = STAT_SPEED,
@@ -9,7 +10,6 @@ GLOBAL_LIST_INIT(stat_alloc_keys, list(
 	STATKEY_PER = STAT_PERCEPTION,
 	STATKEY_CHA = STAT_CHARISMA,
 	STATKEY_END = STAT_ENDURANCE,
-	STATKEY_LCK = STAT_FORTUNE,
 ))
 
 /datum/preferences
@@ -33,7 +33,24 @@ GLOBAL_LIST_INIT(stat_alloc_keys, list(
 	value = min(value, STAT_ALLOC_BUY_MAX)
 	if(value <= STAT_ALLOC_FREE)
 		return 0
-	return (value - STAT_ALLOC_FREE) + max(0, value - STAT_ALLOC_STEEP_ABOVE)
+	return (value - STAT_ALLOC_FREE) + max(0, value - STAT_ALLOC_STEEP_ABOVE) + max(0, value - STAT_ALLOC_STEEPER_ABOVE)
+
+/// TRUE for a stat typepath the player sets in the creator. Jobs leave these alone on creator-made characters.
+/proc/is_creator_stat(stat_type)
+	var/static/list/creator_stat_types
+	if(!creator_stat_types)
+		creator_stat_types = list()
+		for(var/stat_key in GLOB.stat_alloc_keys)
+			creator_stat_types[GLOB.stat_alloc_keys[stat_key]] = TRUE
+	return !!creator_stat_types[stat_type]
+
+/// Fortune a stat sheet gives. Takes a sheet typepath or instance.
+/proc/sheet_fortune(datum/attribute_holder/sheet/sheet)
+	if(ispath(sheet, /datum/attribute_holder/sheet))
+		sheet = GLOB.attribute_sheets[sheet] || (GLOB.attribute_sheets[sheet] = new sheet())
+	if(!istype(sheet))
+		return 0
+	return sheet.raw_attribute_list[STAT_FORTUNE] || 0
 
 /// One line of plain text, cut to the length limit. Null when nothing is left.
 /proc/impression_clean_text(text)
@@ -237,6 +254,7 @@ GLOBAL_LIST_INIT(stat_alloc_keys, list(
 		"free" = STAT_ALLOC_FREE,
 		"max" = STAT_ALLOC_BUY_MAX,
 		"steep" = STAT_ALLOC_STEEP_ABOVE,
+		"steeper" = STAT_ALLOC_STEEPER_ABOVE,
 		"bonus_major" = STAT_ALLOC_BONUS_MAJOR,
 		"bonus_minor" = STAT_ALLOC_BONUS_MINOR,
 		"poor_max" = CHARISMA_POOR_MAX,
@@ -276,6 +294,25 @@ GLOBAL_LIST_INIT(stat_alloc_keys, list(
 			"raise_cost" = value < STAT_ALLOC_BUY_MAX ? stat_alloc_cost(value + 1) - stat_alloc_cost(value) : null,
 		))
 
+/// Fortune before the job and chance add to it at spawn: the default plus what the species, origin and age give.
+/datum/preferences/proc/character_creator_fortune()
+	var/datum/attribute/stat/stat = GET_ATTRIBUTE_DATUM(STAT_FORTUNE)
+	var/race_value = sheet_fortune(pref_species?.get_gender_attribute_sheet(read_preference(/datum/preference/choiced/gender)))
+	var/origin_value = stat_alloc_origin_bonus(STAT_FORTUNE)
+	var/age_value = sheet_fortune(character_setup_age_sheet_type(read_preference(/datum/preference/choiced/age)))
+	return list(
+		"name" = stat ? stat.name : "Fortune",
+		"desc" = stat ? character_setup_chargen_clean_text(stat.desc, 600) : "",
+		"icon" = stat ? "[stat.icon]" : null,
+		"icon_state" = stat?.icon_state,
+		"label" = stat ? stat.shorthand : STATKEY_LCK,
+		"base" = ATTRIBUTE_DEFAULT,
+		"race" = race_value,
+		"origin" = origin_value,
+		"age" = age_value,
+		"total" = ATTRIBUTE_DEFAULT + race_value + origin_value + age_value,
+	)
+
 /datum/preferences/proc/character_creator_stat_points()
 	var/budget = stat_alloc_budget()
 	var/spent = stat_alloc_spent()
@@ -290,6 +327,7 @@ GLOBAL_LIST_INIT(stat_alloc_keys, list(
 		"text_ordinary" = impression_text_ordinary || "",
 		"text_poor" = impression_text_poor || "",
 		"auto" = stat_alloc_auto,
+		"fortune" = character_creator_fortune(),
 	)
 
 /// Handles the stat editor's actions. TRUE when a saved choice changed.

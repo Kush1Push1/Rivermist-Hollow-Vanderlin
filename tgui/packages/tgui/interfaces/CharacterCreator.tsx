@@ -23,6 +23,7 @@ import {
   ProstheticsPanel,
 } from './CharacterCreatorProsthetics';
 import {
+  FortuneTile,
   StatEditor,
   StatParts,
   type StatPoints,
@@ -38,7 +39,13 @@ import { PreferencesBadges } from './PreferencesBadges';
 
 type Booleanish = boolean | number;
 
-type SpeciesStat = { name: string; label: string; value: number };
+type SpeciesStat = {
+  name: string;
+  label: string;
+  value: number;
+  /** Fortune the race gives, as opposed to extra stat points. */
+  fortune?: boolean | number;
+};
 type SpeciesEntry = {
   id: string;
   name: string;
@@ -2273,7 +2280,9 @@ export const CharacterCreator = () => {
                   key={stat.label}
                   className={`cc-chip ${stat.value > 0 ? 'good' : 'bad'}`}
                   title={`${stat.name} ${stat.value > 0 ? '+' : ''}${stat.value}`}
-                  body={L.statFromRaceHint}
+                  body={
+                    stat.fortune ? L.fortuneFromRaceHint : L.statFromRaceHint
+                  }
                 >
                   {stat.label} {stat.value > 0 ? '+' : ''}
                   {stat.value}
@@ -5290,6 +5299,9 @@ export const CharacterCreator = () => {
                 <div className="cc-stat-value">{stat.total}</div>
               </Tip>
             ))}
+            {data.cc_stat_points?.fortune ? (
+              <FortuneTile fortune={data.cc_stat_points.fortune} labels={L} />
+            ) : null}
           </div>
           <div className="cc-badges">
             <Tip
@@ -5366,7 +5378,9 @@ export const CharacterCreator = () => {
                   <Tip
                     className="cc-link"
                     title={stat.name}
-                    body={L.statFromRaceHint}
+                    body={
+                      stat.fortune ? L.fortuneFromRaceHint : L.statFromRaceHint
+                    }
                   >
                     {stat.label} {stat.value > 0 ? '+' : ''}
                     {stat.value}
