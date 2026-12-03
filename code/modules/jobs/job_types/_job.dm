@@ -542,16 +542,6 @@
 	spawned_human.attributes?.add_sheet(sheet_to_apply, spawned_human.uses_creator_stats())
 	return TRUE
 
-/// Fortune this job gives an adult, the only stat a job gives creator-made characters.
-/datum/job/proc/get_fortune_bonus()
-	var/sheet = attribute_sheet_adult || attribute_sheet
-	if(sheet)
-		return sheet_fortune(sheet)
-	for(var/stat_key in jobstats)
-		if(legacy_attribute_stat_path(stat_key) == STAT_FORTUNE)
-			return jobstats[stat_key]
-	return 0
-
 /datum/job/proc/build_runtime_attribute_sheet()
 	if(!LAZYLEN(jobstats) && !LAZYLEN(skills))
 		return null

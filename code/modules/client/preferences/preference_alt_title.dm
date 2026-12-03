@@ -271,7 +271,8 @@
 /// Stat, trait and subclass facts for the role window, from the same sources as show_explain().
 /datum/preferences/proc/character_setup_job_details(datum/job/job)
 	var/list/details = list(
-		"stats" = character_setup_fortune_lines(job.get_fortune_bonus()),
+		// Jobs give characters made in the creator only Fortune, which stays hidden.
+		"stats" = list(),
 		"stat_limits" = character_setup_stat_lines(job.stat_ceilings),
 		"spell_points" = job.spell_points || 0,
 		"traits" = character_setup_trait_lines(job.traits),
@@ -288,20 +289,13 @@
 		details["subclasses"] += list(list(
 			"title" = subclass.title,
 			"tutorial" = character_setup_chargen_clean_text(subclass.tutorial, 700),
-			"stats" = character_setup_fortune_lines(subclass.get_fortune_bonus()),
+			"stats" = list(),
 			"spell_points" = subclass.spell_points || 0,
 			"languages" = languages,
 			"traits" = character_setup_trait_lines(length(subclass.traits) ? subclass.traits : job.traits),
 			"skills" = character_setup_notable_skills(subclass.skills),
 		))
 	return details
-
-/// A role's Fortune as a stat line: the only stat a role gives characters made in the creator.
-/datum/preferences/proc/character_setup_fortune_lines(fortune)
-	if(!fortune)
-		return list()
-	var/datum/attribute/stat/stat = GET_ATTRIBUTE_DATUM(STAT_FORTUNE)
-	return list(list("name" = stat ? stat.name : "Fortune", "value" = fortune))
 
 /datum/preferences/proc/character_setup_stat_lines(list/stats)
 	. = list()

@@ -246,6 +246,9 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 	if(!sheet)
 		sheet = GLOB.attribute_sheets[sheet_type] = new sheet_type()
 	for(var/stat_type in MOBSTATS)
+		// Fortune stays hidden until the character is in the world.
+		if(stat_type == STAT_FORTUNE)
+			continue
 		var/value = sheet.raw_attribute_list[stat_type]
 		if(!isnum(value) || !value)
 			continue
@@ -256,26 +259,15 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 			"value" = value,
 		))
 
-/// What a species gives a creator-made character's stats: extra stat points and its Fortune.
+/// What a species gives a creator-made character's stats: extra stat points, if any. Its Fortune stays hidden.
 /datum/preferences/proc/character_setup_species_stat_modifiers(datum/species/species)
-	. = list()
-	if(!species)
-		return
-	if(species.creator_stat_points)
-		. += list(list(
-			"name" = "Stat points",
-			"label" = "PTS",
-			"value" = species.creator_stat_points,
-		))
-	var/fortune = sheet_fortune(species.get_gender_attribute_sheet(read_preference(/datum/preference/choiced/gender)))
-	if(fortune)
-		var/datum/attribute/stat/stat = GET_ATTRIBUTE_DATUM(STAT_FORTUNE)
-		. += list(list(
-			"name" = stat ? stat.name : "Fortune",
-			"label" = stat ? stat.shorthand : STATKEY_LCK,
-			"value" = fortune,
-			"fortune" = TRUE,
-		))
+	if(!species?.creator_stat_points)
+		return list()
+	return list(list(
+		"name" = "Stat points",
+		"label" = "PTS",
+		"value" = species.creator_stat_points,
+	))
 
 /datum/preferences/proc/character_setup_age_sheet_type(age_name)
 	switch(age_name)
