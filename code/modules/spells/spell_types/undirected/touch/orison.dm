@@ -203,6 +203,7 @@
 	description = "A gift of Devotion. Very slightly heals wounds."
 
 /datum/reagent/water/blessed/on_mob_life(mob/living/carbon/M, efficiency)
+	var/volume_before = volume
 	. = ..()
 	if (M.mob_biotypes & MOB_UNDEAD)
 		M.adjustFireLoss(0.5*REM * efficiency)
@@ -215,6 +216,8 @@
 			var/upd = M.heal_wounds(1 * efficiency)
 			if (upd)
 				M.update_damage_overlays()
+	var/datum/antagonist/succubus_thrall/thrall_datum = M.mind?.has_antag_datum(/datum/antagonist/succubus_thrall)
+	thrall_datum?.absorb_blessed_water(volume_before - volume)
 
 /datum/reagent/water/blessed/reaction_mob(mob/living/M, method=TOUCH, reac_volume)
 	if (!istype(M))

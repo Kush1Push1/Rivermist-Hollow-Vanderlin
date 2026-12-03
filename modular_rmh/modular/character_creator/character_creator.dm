@@ -861,6 +861,13 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			if(length(line))
 				lines += line
 		return lines
+	// Typepath choices come back from JSON as text; deserialize() then checks every field against its options.
+	if(istype(entry, /datum/preference/list_type/succubus_true_form))
+		var/list/profile = list()
+		for(var/key in raw)
+			if(istext(key))
+				profile[key] = character_creator_unstring_path(raw[key])
+		return profile
 	// These rebuild the list from known options in their own deserialize().
 	if(istype(entry, /datum/preference/list_type/role_setting/picker) \
 		|| istype(entry, /datum/preference/list_type/preference_badges) \

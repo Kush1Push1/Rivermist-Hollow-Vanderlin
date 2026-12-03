@@ -13,13 +13,18 @@
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_metabolize(mob/living/carbon/human/C)
 	.=..()
-	SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 5)
+	if(!HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 5)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_end_metabolize(mob/living/carbon/human/C)
 	.=..()
-	SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, -5)
+	if(!HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, -5)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_life(mob/living/carbon/human/C)
+	// Lust-fed beings feel only the wine.
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return ..()
 	var/high_message = pick(
 		"Your stomach feels hot.",
 		"Your skin feels prickly to the touch.",
@@ -67,6 +72,8 @@
 	return ..()
 
 /datum/reagent/consumable/ethanol/beer/emberwine/overdose_start(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	if(current_cycle < 20)
 		current_cycle = 20
 		to_chat(C, "<span class='aphrodisiac'>You feel a warm glow spreading through your stomach.</span>")
@@ -82,6 +89,8 @@
 		C.emote("sexmoanlight", forced = TRUE)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/overdose_process(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	if(prob(5))
 		if(C.silent || !C.can_speak())
 			C.emote("sexmoangag", forced = TRUE)
@@ -91,6 +100,8 @@
 		SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 5)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/addiction_act_stage3(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 5)
 
 	var/mob/living/carbon/human/H = C
@@ -103,6 +114,8 @@
 
 
 /datum/reagent/consumable/ethanol/beer/emberwine/addiction_act_stage4(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	SEND_SIGNAL(C, COMSIG_SEX_SET_AROUSAL, 40)
 
 	if(prob(10))
@@ -120,11 +133,13 @@
 
 /datum/reagent/consumable/aphrodisiac/on_mob_metabolize(mob/living/carbon/human/C)
 	.=..()
-	SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 10)
+	if(!HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, 10)
 
 /datum/reagent/consumable/aphrodisiac/on_mob_end_metabolize(mob/living/carbon/human/C)
 	.=..()
-	SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, -10)
+	if(!HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		SEND_SIGNAL(C, COMSIG_SEX_ADJUST_AROUSAL, -10)
 	C.set_lewd_haze(FULLSCREEN_HAZE_APHRODISIAC, /atom/movable/screen/fullscreen/lewd/haze_violet, FALSE)
 
 /datum/reagent/consumable/aphrodisiac/on_mob_delete(mob/living/L)
@@ -132,6 +147,9 @@
 	return ..()
 
 /datum/reagent/consumable/aphrodisiac/on_mob_life(mob/living/carbon/human/C)
+	// Lust-fed beings shrug off mortal aphrodisiacs.
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return ..()
 	var/high_message = pick(
 	"A dull heat coils low in your abdomen.",
 	"Your skin feels strangely sensitive, like every brush lingers.",
@@ -184,6 +202,8 @@
 	return ..()
 
 /datum/reagent/consumable/aphrodisiac/overdose_start(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	C.set_lewd_haze(FULLSCREEN_HAZE_APHRODISIAC, /atom/movable/screen/fullscreen/lewd/haze_violet, TRUE)
 	if(current_cycle < 20)
 		current_cycle = 20
@@ -200,6 +220,8 @@
 		C.emote("sexmoanlight", forced = TRUE)
 
 /datum/reagent/consumable/aphrodisiac/overdose_process(mob/living/carbon/human/C)
+	if(HAS_TRAIT(C, TRAIT_LUSTFUL_STAMINA))
+		return
 	C.set_lewd_haze(FULLSCREEN_HAZE_APHRODISIAC, /atom/movable/screen/fullscreen/lewd/haze_violet, TRUE)
 	if(prob(5))
 		if(C.silent || !C.can_speak())
