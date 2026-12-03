@@ -120,6 +120,7 @@
 #include "npc_breaking_point.dm"
 #include "npc_knotting.dm"
 #include "party_friendly_fire.dm"
+#include "phobias.dm"
 #include "piercing_display.dm"
 #include "pocket_access.dm"
 #include "pocket_dimensions.dm"

@@ -5,7 +5,7 @@
 //	You do not need to raise this if you are adding new values that have sane defaults.
 //	Only raise this value when changing the meaning/format/name/layout of an existing value
 //	where you would want the updater procs below to run
-#define SAVEFILE_VERSION_MAX 40
+#define SAVEFILE_VERSION_MAX 41
 
 /*
 SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Carn
@@ -182,6 +182,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(current_version < 40)
 		// RMH EDIT - prosthetic, Missing Arm/Leg and Cyclops quirks became Prosthetics window choices.
 		migrate_prosthetic_quirk_save(S)
+
+	if(current_version < 41)
+		// RMH EDIT - Traumatized, Fear of Darkness and Jesterphobic became Phobias window choices.
+		migrate_fear_quirk_save(S)
 
 /datum/preferences/proc/load_path(ckey,filename="preferences.sav")
 	if(!ckey)
@@ -551,6 +555,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["implants"] >> implants
 	implants = SANITIZE_LIST(implants)
 	validate_prosthetics()
+	// Read before the quirks are validated: the quirk balance counts the phobia point.
+	S["phobias"] >> phobias
+	phobias = SANITIZE_LIST(phobias)
+	validate_phobias()
 	// RMH EDITED END
 
 	S["descriptor_entries"] >> descriptor_entries
@@ -666,6 +674,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["tattoos"], tattoos)
 	WRITE_FILE(S["prosthetics"], prosthetics)
 	WRITE_FILE(S["implants"], implants)
+	WRITE_FILE(S["phobias"], phobias)
 	// RMH EDITED END
 	// Descriptor entries
 	WRITE_FILE(S["descriptor_entries"], descriptor_entries)

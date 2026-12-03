@@ -499,17 +499,6 @@
 	var/mob/living/carbon/human/H = owner
 	H.STALUC = rand(1, 10)
 
-/datum/quirk/negative/jesterphobia
-	name = "Jesterphobic"
-	desc = "I have a severe, irrational fear of Jesters"
-	point_value = 1
-
-/datum/quirk/negative/jesterphobia/on_spawn()
-	if(!ishuman(owner))
-		return
-	var/mob/living/carbon/human/H = owner
-	ADD_TRAIT(H, TRAIT_JESTERPHOBIA, "[type]")
-
 /datum/quirk/negative/nude_sleeper
 	name = "Picky Sleeper"
 	desc = "I just can't seem to fall asleep unless I'm <i>truly</i> comfortable..."

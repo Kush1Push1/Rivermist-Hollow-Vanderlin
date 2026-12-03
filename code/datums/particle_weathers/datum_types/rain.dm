@@ -132,4 +132,5 @@
 
 		var/turf/lightning_turf = get_turf(lightning_destination)
 		new /obj/effect/temp_visual/target/lightning(lightning_turf)
+		phobia_broadcast_event(PHOBIA_EVENT_LIGHTNING, lightning_turf, 12) // RMH EDIT - phobias of storms
 

@@ -134,6 +134,9 @@
 /datum/status_effect/debuff/orgasmbroken/on_apply()
 	. = ..()
 	owner.add_stress(/datum/stress_event/orgasmbroken)
+	// A bravery roll for each fear in sight that may change over time.
+	var/datum/component/phobia_holder/phobias = owner.GetComponent(/datum/component/phobia_holder)
+	phobias?.on_orgasm_broken()
 
 /datum/status_effect/debuff/orgasmbroken/on_remove()
 	owner.remove_stress(/datum/stress_event/orgasmbroken)

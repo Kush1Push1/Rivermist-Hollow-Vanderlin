@@ -233,6 +233,10 @@
 		if(HAS_TRAIT(living_parent, TRAIT_LUSTFUL_STAMINA))
 			horny_defeat_climax_threshold *= SUCCUBUS_HORNY_KO_MULT
 			horny_defeat_climax_threshold_source += " Lust-fed stamina multiplies this threshold by [SUCCUBUS_HORNY_KO_MULT]."
+		// RMH EDIT - a Philia for the instigator makes the encounter harder to resist.
+		if(phobia_has_philia_for(living_parent, instigator))
+			horny_defeat_climax_threshold = max(1, round(horny_defeat_climax_threshold * PHOBIA_PHILIA_DEFEAT_MULT))
+			horny_defeat_climax_threshold_source += " A Philia for them multiplies this threshold by [PHOBIA_PHILIA_DEFEAT_MULT]."
 	else if(!horny_defeat_climax_threshold_source)
 		horny_defeat_climax_threshold_source = "Threshold source: explicitly cached for this encounter."
 	horny_defeat_climax_count = min(horny_defeat_climax_count + 1, horny_defeat_climax_threshold)

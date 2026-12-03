@@ -319,3 +319,52 @@
 #define RMH_LAW_SOUND_CODE 'sound/misc/lawdeclaration.ogg'
 #define RMH_LAW_SOUND_BOOK 'sound/misc/alert.ogg'
 #define RMH_LAW_SOUND_BOARD 'sound/misc/machinetalk.ogg'
+
+///PHOBIAS
+
+/// What a phobia reaction answers to. A reaction stores a mix of these.
+#define PHOBIA_TRIGGER_SIGHT (1<<0)
+#define PHOBIA_TRIGGER_EXAMINE (1<<1)
+#define PHOBIA_TRIGGER_HEARING (1<<2)
+#define PHOBIA_TRIGGER_ALL (PHOBIA_TRIGGER_SIGHT | PHOBIA_TRIGGER_EXAMINE | PHOBIA_TRIGGER_HEARING)
+/// Most phobias one character may take.
+#define PHOBIA_MAX 6
+/// Quirk points from phobias: at least this many for any phobia, at most the cap in total.
+#define PHOBIA_POINTS_MIN 1
+#define PHOBIA_POINTS_MAX 5
+/// Reaction severity; a phobia scores the severity of its harshest reaction that fires on its own.
+#define PHOBIA_SEVERITY_FLAVOUR 0
+#define PHOBIA_SEVERITY_MILD 1
+#define PHOBIA_SEVERITY_STRONG 2
+#define PHOBIA_SEVERITY_SEVERE 3
+/// Successful bravery rolls that end a fear, and the shortest gap between rolls.
+#define PHOBIA_PROGRESS_STEPS 3
+#define PHOBIA_PROGRESS_COOLDOWN (2 MINUTES)
+/// Arousal a Philia adds each time it triggers.
+#define PHOBIA_PHILIA_AROUSAL 10
+/// Horny defeat threshold multiplier against the object of a Philia.
+#define PHOBIA_PHILIA_DEFEAT_MULT 0.5
+/// Coping with a substance: uses before addiction can start, chance added per later use, cap.
+#define PHOBIA_ADDICTION_START 3
+#define PHOBIA_ADDICTION_STEP 10
+#define PHOBIA_ADDICTION_MAX 60
+/// Repeat delay of sight and hearing reactions, in seconds.
+#define PHOBIA_COOLDOWN_MIN 15
+#define PHOBIA_COOLDOWN_MAX 300
+#define PHOBIA_COOLDOWN_DEFAULT 45
+/// Shortest gap between two examine reactions of one phobia.
+#define PHOBIA_EXAMINE_FLOOR (2 SECONDS)
+/// After a reaction that stuns or knocks out, no other phobia may do so for this long.
+#define PHOBIA_HARD_CC_LOCK (60 SECONDS)
+#define PHOBIA_CUSTOM_EMOTE_MAX 120
+#define PHOBIA_MAX_EMOTES 4
+/// Seconds between scans of what the character sees.
+#define PHOBIA_SCAN_INTERVAL (3 SECONDS)
+#define PHOBIA_SIGHT_RANGE 7
+/// Origin tag of phobias that come from character preferences.
+#define PHOBIA_ORIGIN_PREFS "prefs"
+/// Events that scare everyone near them who fears them.
+#define PHOBIA_EVENT_MAGIC "magic"
+#define PHOBIA_EVENT_EXPLOSION "explosion"
+#define PHOBIA_EVENT_LIGHTNING "lightning"
+#define PHOBIA_TRAIT "phobia"

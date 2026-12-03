@@ -543,6 +543,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	.["cc_loadout_locked"] = character_creator_loadout_locked(user)
 	.["cc_stat_rules"] = character_creator_stat_rules()
 	.["cc_culinary_options"] = culinary_creator_options()
+	.["cc_phobia_catalog"] = phobia_catalog_data()
 
 /datum/preferences/ui_data(mob/user)
 	. = ..()
@@ -561,6 +562,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	.["cc_tattoo_count"] = character_creator_tattoo_count()
 	.["cc_tattoos"] = character_creator_tattoo_data()
 	.["cc_prosthetics"] = character_creator_prosthetic_data()
+	.["cc_phobias"] = character_creator_phobia_data()
 	.["cc_texts"] = list(
 		"flavortext" = read_preference(/datum/preference/text/flavortext) || "",
 		"nsfwflavortext" = read_preference(/datum/preference/text/nsfwflavortext) || "",
@@ -600,6 +602,8 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			return character_creator_tattoo_act(user, params)
 		if("cc_prosthetic")
 			return character_creator_prosthetic_act(user, params)
+		if("cc_phobia")
+			return character_creator_phobia_act(user, params)
 		if("cc_implant")
 			return character_creator_implant_act(user, params)
 		if("cc_stat_set", "cc_stat_bonus", "cc_stat_reset", "cc_stat_text", "cc_stat_auto")
@@ -999,6 +1003,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		"tattoos" = tattoos,
 		"prosthetics" = prosthetics,
 		"implants" = implants,
+		"phobias" = phobias,
 		"descriptors" = descriptors,
 		"custom_descriptors" = custom_descriptor_list,
 		"quirks" = quirk_list,
@@ -1221,6 +1226,10 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	prosthetics = islist(payload["prosthetics"]) ? payload["prosthetics"] : list()
 	implants = islist(payload["implants"]) ? payload["implants"] : list()
 	validate_prosthetics()
+	// Before the quirks, whose validation counts the phobia point. Older files still list the fear quirks.
+	var/list/imported_phobias = payload["phobias"]
+	phobias = islist(imported_phobias) ? imported_phobias.Copy() : phobias_from_legacy_quirks(payload["quirks"])
+	validate_phobias()
 	character_creator_import_quirks(payload["quirks"])
 	// Genital set rules depend on quirks, so they are enforced once both halves are in place.
 	validate_customizer_entries()

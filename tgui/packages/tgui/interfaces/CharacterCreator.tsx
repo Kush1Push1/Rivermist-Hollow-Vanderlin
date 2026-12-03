@@ -19,6 +19,11 @@ import {
 } from './CharacterCreator.i18n';
 import { LoadoutPanel } from './CharacterCreatorLoadout';
 import {
+  type PhobiaCatalog,
+  type PhobiaData,
+  PhobiasPanel,
+} from './CharacterCreatorPhobias';
+import {
   type ProstheticData,
   ProstheticsPanel,
 } from './CharacterCreatorProsthetics';
@@ -401,6 +406,8 @@ type CreatorData = {
   cc_tattoo_count?: number;
   cc_tattoos?: TattooData;
   cc_prosthetics?: ProstheticData;
+  cc_phobia_catalog?: PhobiaCatalog;
+  cc_phobias?: PhobiaData;
 };
 
 // ---------------------------------------------------------------------------
@@ -425,7 +432,8 @@ type FateCat =
   | 'subrole'
   | 'deity'
   | 'background'
-  | 'ability';
+  | 'ability'
+  | 'phobias';
 type MirrorCat =
   | 'head'
   | 'markings'
@@ -452,6 +460,7 @@ const FATE_ORDER: FateCat[] = [
   'deity',
   'background',
   'ability',
+  'phobias',
 ];
 const MIRROR_ORDER: MirrorCat[] = [
   'head',
@@ -2004,6 +2013,9 @@ export const CharacterCreator = () => {
     if (cat === 'subrole') {
       return highSubclasses.length > 0;
     }
+    if (cat === 'phobias') {
+      return !!data.cc_phobia_catalog;
+    }
     return true;
   });
   const mirrorVisible: MirrorCat[] = MIRROR_ORDER.filter(
@@ -3250,6 +3262,18 @@ export const CharacterCreator = () => {
         return renderBackground();
       case 'ability':
         return renderAbility();
+      case 'phobias':
+        return windowShell(
+          L.rail.phobias,
+          data.cc_phobia_catalog ? (
+            <PhobiasPanel
+              catalog={data.cc_phobia_catalog}
+              data={data.cc_phobias}
+              labels={L}
+              onAct={(params) => act('cc_phobia', params)}
+            />
+          ) : null,
+        );
       default:
         return renderOrigin();
     }
@@ -5483,6 +5507,9 @@ export const CharacterCreator = () => {
     deity: text(data.patron_name, L.none),
     background: L.soon,
     ability: `${L.statPointsLeft}: ${data.cc_stat_points?.left ?? 0}`,
+    phobias: data.cc_phobias?.entries.length
+      ? `${data.cc_phobias.entries.length} / ${data.cc_phobia_catalog?.max ?? 0}`
+      : L.none,
   };
   const FATE_ICONS: Record<FateCat, string> = {
     identity: 'id-card',
@@ -5495,6 +5522,7 @@ export const CharacterCreator = () => {
     deity: 'sun',
     background: 'scroll',
     ability: 'dice-d20',
+    phobias: 'ghost',
   };
   const MIRROR_ICONS: Record<MirrorCat, string> = {
     head: 'smile',
