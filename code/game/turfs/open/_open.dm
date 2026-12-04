@@ -180,8 +180,8 @@
 
 /turf/proc/return_temperature()
 	var/ambient_temperature = SSParticleWeather.selected_forecast.current_ambient_temperature
-	if(SSParticleWeather.runningWeather)
-		ambient_temperature += SSParticleWeather.runningWeather?.temperature_modification
+	if(SSParticleWeather.runningWeather?.running) //RMH EDITED
+		ambient_temperature += SSParticleWeather.runningWeather.temperature_modification
 	if(ambient_temperature < 15 && (outdoor_effect?.weatherproof || !outdoor_effect))
 		if(ambient_temperature < 0)
 			ambient_temperature = 0
