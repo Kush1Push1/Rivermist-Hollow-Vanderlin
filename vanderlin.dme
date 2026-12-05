@@ -4658,6 +4658,7 @@
 #include "modular_rmh\code\game\objects\structures\hangingbanners.dm"
 #include "modular_rmh\code\game\objects\structures\hay.dm"
 #include "modular_rmh\code\game\objects\structures\hookah.dm"
+#include "modular_rmh\code\game\objects\structures\hotspring.dm"
 #include "modular_rmh\code\game\objects\structures\ladder.dm"
 #include "modular_rmh\code\game\objects\structures\machinery.dm"
 #include "modular_rmh\code\game\objects\structures\maneater.dm"
