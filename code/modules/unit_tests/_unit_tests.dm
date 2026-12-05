@@ -153,6 +153,7 @@
 #include "startup.dm"
 #include "stat_allocation.dm"
 #include "status_alert_icons.dm"
+#include "status_effect_timers.dm"
 #include "structure_ui_act.dm"
 #include "subsystem_init.dm"
 #include "surgeries.dm"

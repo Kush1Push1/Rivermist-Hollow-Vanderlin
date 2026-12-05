@@ -213,6 +213,17 @@ GLOBAL_VAR_INIT(rollovercheck_last_timeofday, 0)
 		else
 			return 1
 
+/// Time left as a short countdown: "45s", "2:05", or with [compact] whole minutes ("27m") from three
+/// minutes up. Seconds round up, so the last second reads "1s" until the time runs out.
+/proc/format_countdown(deciseconds, compact = FALSE)
+	if(compact && deciseconds >= 3 MINUTES)
+		return "[max(round(deciseconds / (1 MINUTES), 1), 1)]m"
+	var/total_seconds = CEILING(deciseconds / (1 SECONDS), 1)
+	if(total_seconds < 60)
+		return "[total_seconds]s"
+	var/seconds = total_seconds % 60
+	return "[round(total_seconds / 60)]:[seconds < 10 ? "0[seconds]" : seconds]"
+
 //Takes a value of time in deciseconds.
 //Returns a text value of that number in hours, minutes, or seconds.
 /proc/DisplayTimeText(time_value, round_seconds_to = 0.1)
