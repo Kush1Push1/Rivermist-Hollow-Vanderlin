@@ -15,10 +15,7 @@
 	if(!new_type || !target.is_weather_exposed())
 		return null
 	var/old_type = target.type
-	var/obj/structure/snow/pile = target.snow
 	var/turf/open/floor/new_ground = target.ChangeTurf(new_type, flags = CHANGETURF_INHERIT_AIR)
-	// A snow pile stays on the turf, and the new turf has to know it.
-	new_ground.snow = pile
 	if(snowy)
 		new_ground.season_bare_type = old_type
 	return new_ground

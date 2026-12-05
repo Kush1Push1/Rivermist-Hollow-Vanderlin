@@ -7,6 +7,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 	grid_width = 32
 	grid_height = 64
+	sellprice = VALUE_IRON_ITEM
 
 /obj/item/barometer/attack_self(mob/user, list/modifiers)
 	. = ..()
@@ -34,3 +35,22 @@
 	else if(time_left > 1 MINUTES)
 		when = "soon"
 	return "The needle swings toward [reading]. It will come [when]."
+
+/datum/supply_pack/tools/barometer
+	name = "Barometer"
+	cost = 30
+	contains = /obj/item/barometer
+
+/datum/world_faction/coastal_merchants/New()
+	uncommon_pool += list(
+		/datum/supply_pack/tools/barometer,
+	)
+	return ..()
+
+/datum/artificer_recipe/tools/barometer
+	name = "Barometer (+1 Glass)"
+	required_item = /obj/item/ingot/bronze
+	additional_items = list(/obj/item/natural/glass = 1)
+	created_item = /obj/item/barometer
+	hammers_per_item = 6
+	craftdiff = 3

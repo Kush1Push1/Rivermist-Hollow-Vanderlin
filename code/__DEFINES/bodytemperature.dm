@@ -18,7 +18,7 @@
 /// Body temperature above which heatstroke builds.
 #define BODYTEMP_HEATSTROKE_LIMIT 41
 /// Degrees below its cold limit over which an item's warmth fades from full to none.
-#define COLD_PROTECTION_FADE_SPAN 10
+#define COLD_PROTECTION_FADE_SPAN 15
 /// Cold and heat from the surroundings stop dealing damage at this fraction of max health. Fire is not limited.
 #define ENVIRONMENT_TEMPERATURE_HEALTH_FLOOR 0.5
 

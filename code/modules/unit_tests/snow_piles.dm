@@ -22,6 +22,11 @@
 	for(var/turf/room_turf as anything in room_turfs)
 		if(room_turf.snow)
 			qdel(room_turf.snow)
+	// Snow settles only under open sky.
+	var/datum/outdoor_state/open_sky = SSoutdoor_effects.get_outdoor_state(SKY_VISIBLE, FALSE)
+	for(var/turf/room_turf as anything in room_turfs)
+		old_outdoor_states[room_turf] = room_turf.outdoor_effect
+		room_turf.outdoor_effect = open_sky
 
 	var/mob/living/carbon/human/walker = allocate(/mob/living/carbon/human, second_turf)
 	var/base_slowdown = first_turf.get_slowdown(walker)
@@ -52,11 +57,12 @@
 	qdel(pile)
 	TEST_ASSERT_EQUAL(SSParticleWeather.snow_pile_count, count_before, "Deleting a pile did not lower the count")
 
-	// Drifts spread only over weather exposed turfs.
-	var/datum/outdoor_state/open_sky = SSoutdoor_effects.get_outdoor_state(SKY_VISIBLE, FALSE)
-	for(var/turf/room_turf as anything in room_turfs)
-		old_outdoor_states[room_turf] = room_turf.outdoor_effect
-		room_turf.outdoor_effect = open_sky
+	var/datum/outdoor_state/roofed = SSoutdoor_effects.get_outdoor_state(SKY_BLOCKED, TRUE)
+	second_turf.outdoor_effect = roofed
+	effect.effect_affect(second_turf)
+	TEST_ASSERT_NULL(second_turf.snow, "A pile was placed under a roof")
+	second_turf.outdoor_effect = open_sky
+
 	var/turf/center_turf = locate(first_turf.x + 2, first_turf.y + 2, first_turf.z)
 	TEST_ASSERT(center_turf in room_turfs, "The test floor is too small for a drift")
 
@@ -82,3 +88,46 @@
 	SSParticleWeather.max_snow_piles = old_max_snow_piles
 	for(var/obj/structure/snow/drift_pile as anything in drift)
 		qdel(drift_pile)
+
+/// A turf that changes type keeps its snow pile, its smell and the warmth of a nearby heat source; a stale pile does not unlink a live one; a wall takes no pile.
+/datum/unit_test/tile_state_survives_turf_change
+	var/turf/test_turf
+	var/old_turf_type
+
+/datum/unit_test/tile_state_survives_turf_change/Destroy()
+	if(test_turf)
+		test_turf.remove_turf_temperature("tile_state_test")
+		if(test_turf.snow)
+			qdel(test_turf.snow)
+		test_turf.ChangeTurf(old_turf_type, flags = CHANGETURF_INHERIT_AIR)
+	return ..()
+
+/datum/unit_test/tile_state_survives_turf_change/Run()
+	test_turf = run_loc_floor_bottom_left
+	old_turf_type = test_turf.type
+	if(test_turf.snow)
+		qdel(test_turf.snow)
+	var/turf/open/floor/ground = test_turf.ChangeTurf(/turf/open/floor/dirt, flags = CHANGETURF_INHERIT_AIR)
+	var/obj/structure/snow/pile = allocate(/obj/structure/snow, ground, 1)
+	var/datum/pollution/smell = allocate(/datum/pollution, ground)
+	ground.add_turf_temperature("tile_state_test", 20, 1)
+	TEST_ASSERT_EQUAL(ground.snow, pile, "Test setup: the pile did not register on its turf")
+	TEST_ASSERT_EQUAL(ground.temperature_modification, 20, "Test setup: the heat source did not warm the turf")
+
+	ground = ground.ChangeTurf(/turf/open/floor/grass, flags = CHANGETURF_INHERIT_AIR)
+	TEST_ASSERT_EQUAL(ground.snow, pile, "A turf lost its snow pile when it changed type")
+	TEST_ASSERT_EQUAL(ground.pollution, smell, "A turf lost its smell when it changed type")
+	TEST_ASSERT_EQUAL(ground.temperature_modification, 20, "A turf lost the warmth of its heat source when it changed type")
+	ground.remove_turf_temperature("tile_state_test")
+	TEST_ASSERT_EQUAL(ground.temperature_modification, 0, "A heat source could not take its warmth back after the turf changed type")
+
+	// A pile that lost the turf to another must leave the other's link alone when it goes.
+	var/obj/structure/snow/newer_pile = allocate(/obj/structure/snow, ground, 1)
+	ground.snow = newer_pile
+	qdel(pile)
+	TEST_ASSERT_EQUAL(ground.snow, newer_pile, "A stale pile unlinked the live pile of its turf")
+
+	// A wall leaves a pile nothing to lie on.
+	var/turf/wall = ground.ChangeTurf(/turf/closed/wall)
+	TEST_ASSERT(QDELETED(newer_pile), "A snow pile stayed inside a wall built over it")
+	TEST_ASSERT_NULL(wall.snow, "A wall kept the link to a snow pile")

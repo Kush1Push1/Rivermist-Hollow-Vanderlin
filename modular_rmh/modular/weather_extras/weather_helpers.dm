@@ -79,6 +79,10 @@ GLOBAL_LIST_INIT(weather_hoods, typecacheof(list(
 		return TRUE
 	return immunity_type && HAS_TRAIT(L, immunity_type)
 
+/// FALSE once weather may no longer hurt this mob. Weather alone never kills and never hurts enough to bring on shock.
+/mob/living/proc/can_take_weather_damage()
+	return health > maxHealth * ENVIRONMENT_TEMPERATURE_HEALTH_FLOOR && getShock() < WEATHER_PAIN_CAP
+
 /// Whether goggles or a mask in good repair cover the eyes.
 /mob/living/proc/has_weather_eye_protection()
 	return FALSE

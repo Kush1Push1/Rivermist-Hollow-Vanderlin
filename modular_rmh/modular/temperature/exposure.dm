@@ -219,11 +219,15 @@
 	owner.visible_message(span_warning("[owner] sways and collapses in the heat!"), span_userdanger("The world tilts and I collapse!"))
 	owner.Knockdown(3 SECONDS)
 
-/// Takes back half of the stamina the owner just recovered.
+/// Takes back half of the stamina the owner just recovered. The sum follows update_stamina().
 /datum/status_effect/debuff/temperature_exposure/heat/proc/slow_stamina_recovery()
 	if(HAS_TRAIT(owner, TRAIT_NOSTAMINA) || owner.stamina <= 0 || world.time <= owner.last_fatigued + 2 SECONDS)
 		return
 	var/recovered = 10 + 40 * max(1, owner.energy) / max(owner.max_energy, 1)
+	if(HAS_TRAIT(owner, TRAIT_MISSING_NOSE))
+		recovered *= 0.5
+	if(HAS_TRAIT(owner, TRAIT_NOENERGY))
+		recovered = 50
 	owner.stamina = min(owner.stamina + recovered * 0.5, owner.maximum_stamina)
 
 /datum/stress_event/overheated

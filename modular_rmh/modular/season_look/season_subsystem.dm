@@ -13,6 +13,8 @@ SUBSYSTEM_DEF(season)
 	/// SEASON_LEAVES_* look of the leaves; null until a sweep finishes.
 	var/applied_leaves
 
+	/// While TRUE the map keeps the look it has, whatever the season becomes.
+	var/look_frozen = FALSE
 	var/sweeping = FALSE
 	/// Ground look the running sweep applies.
 	var/target_snowy
@@ -97,7 +99,7 @@ SUBSYSTEM_DEF(season)
 
 /// Starts a sweep when the current season wants a look that is neither applied nor being applied.
 /datum/controller/subsystem/season/proc/check_season()
-	if(!initialized)
+	if(!initialized || look_frozen)
 		return
 	var/season = get_current_season()
 	var/snowy = season == SEASON_WINTER

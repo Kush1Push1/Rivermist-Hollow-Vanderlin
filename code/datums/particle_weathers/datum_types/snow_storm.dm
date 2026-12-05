@@ -76,6 +76,8 @@
 	if(isgroundlessturf(target_turf))
 		return // snow cannot accumulate here
 	//RMH EDITED START
+	if(!target_turf.snow && !target_turf.is_weather_exposed())
+		return // a full pile next to a roof does not spill under it
 	if(target_turf.temperature_modification > 0)
 		return // a heat source melts it
 	if(!target_turf.snow)
@@ -167,7 +169,10 @@
 	STOP_PROCESSING(SSslowobj, src)
 	SSParticleWeather.snow_pile_count-- //RMH EDITED
 	var/turf/old_turf = get_turf(src) //RMH EDITED - the parent moves us to nullspace
-	snowed_turf.snow = null
+	//RMH EDITED START - another pile may hold the turf by now
+	if(snowed_turf?.snow == src)
+		snowed_turf.snow = null
+	//RMH EDITED END
 	snowed_turf = null
 
 	. = ..()

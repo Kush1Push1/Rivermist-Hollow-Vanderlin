@@ -1,5 +1,7 @@
 /// Chance each second that a hailstone strikes an exposed character.
 #define HAIL_HIT_CHANCE 8
+/// Share of the wear a weapon blow of the same force would put on a head covering.
+#define HAIL_ARMOR_WEAR 0.2
 
 // Everything that falls as rain acts on objects as rain: it douses fires, waters soil and fills open vessels.
 /datum/particle_weather/rain/weather_obj_act(obj/L)
@@ -40,11 +42,17 @@
 /datum/particle_weather/hail/weather_act(mob/living/L)
 	if(issimple(L) || mob_weather_immune(L) || !prob(HAIL_HIT_CHANCE))
 		return
-	var/damage = rand(5, 10)
-	var/blocked = L.run_armor_check(BODY_ZONE_HEAD, "blunt", "Hailstones rattle off my head covering.", "My head covering softens the hail.", damage = damage, blade_dulling = BCLASS_BLUNT)
+	hail_strike(L)
+
+/// One hailstone on L's head. On a body it hurts without leaving a wound, and it stops once weather may no longer hurt L.
+/datum/particle_weather/hail/proc/hail_strike(mob/living/L)
+	if(!L.can_take_weather_damage())
+		return
+	var/damage = min(rand(5, 10), L.health - L.maxHealth * ENVIRONMENT_TEMPERATURE_HEALTH_FLOOR)
+	var/blocked = L.run_armor_check(BODY_ZONE_HEAD, "blunt", "Hailstones rattle off my head covering.", "My head covering softens the hail.", damage = damage, blade_dulling = BCLASS_BLUNT, intdamfactor = HAIL_ARMOR_WEAR)
 	if(blocked >= damage)
 		return
-	L.apply_damage(damage, BRUTE, BODY_ZONE_HEAD, blocked)
+	L.apply_damage(damage, BRUTE, BODY_ZONE_HEAD, blocked, can_crit = FALSE)
 	if(prob(25))
 		to_chat(L, span_danger("Hailstones pound my head!"))
 
@@ -289,3 +297,4 @@
 		spawn_weather_tornado(/obj/effect/weather_tornado, src, 2)
 
 #undef HAIL_HIT_CHANCE
+#undef HAIL_ARMOR_WEAR

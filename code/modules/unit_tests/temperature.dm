@@ -1,4 +1,4 @@
-/// Clothing lands in the expected warmth category, and a type with its own cold limit keeps it.
+/// Clothing lands in the expected warmth category, and a cold limit a type sets itself counts only when it is colder than the category.
 /datum/unit_test/clothing_warmth_categories
 
 /datum/unit_test/clothing_warmth_categories/Run()
@@ -9,6 +9,10 @@
 		/obj/item/clothing/shirt/undershirt/colored/uncolored = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/gambeson = CLOTHING_WARMTH_PADDED,
 		/obj/item/clothing/shoes/boots/leather = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/armor/gambeson/bikini = CLOTHING_WARMTH_LIGHT,
+		/obj/item/clothing/armor/gambeson/bikini/bra = CLOTHING_WARMTH_LIGHT,
+		/obj/item/clothing/armor/leather/jacket/silk_coat = CLOTHING_WARMTH_PADDED,
+		/obj/item/clothing/neck/snscarf = CLOTHING_WARMTH_FUR,
 	)
 	for(var/item_type in expected)
 		var/obj/item/clothing/item = allocate(item_type)
@@ -19,7 +23,7 @@
 	var/obj/item/clothing/armor/gambeson/gambeson = allocate(/obj/item/clothing/armor/gambeson)
 	TEST_ASSERT_EQUAL(gambeson.min_cold_protection_temperature, -15, "A plain gambeson did not take the padded cold limit")
 	var/obj/item/clothing/cloak/raincloak/furcloak/fur_cloak = allocate(/obj/item/clothing/cloak/raincloak/furcloak)
-	TEST_ASSERT_EQUAL(fur_cloak.min_cold_protection_temperature, -20, "The fur cloak lost its own cold limit")
+	TEST_ASSERT_EQUAL(fur_cloak.min_cold_protection_temperature, -30, "The fur cloak did not take the fur cold limit over its own warmer one")
 	var/obj/item/clothing/armor/gambeson/winter_coat/winter_coat = allocate(/obj/item/clothing/armor/gambeson/winter_coat)
 	TEST_ASSERT_EQUAL(winter_coat.min_cold_protection_temperature, -40, "The winter coat lost its own cold limit")
 
@@ -133,3 +137,16 @@
 	var/datum/status_effect/debuff/temperature_exposure/effect = human.has_status_effect(effect_type)
 	TEST_ASSERT_NOTNULL(effect, "[effect_type] is missing where stage [expected_stage] was expected")
 	TEST_ASSERT_EQUAL(effect.stage, expected_stage, "[effect_type] is at the wrong stage")
+
+/// A scarf on the neck adds warmth to a hat on the head.
+/datum/unit_test/scarf_adds_warmth
+
+/datum/unit_test/scarf_adds_warmth/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	var/obj/item/clothing/head/hatfur/hat = allocate(/obj/item/clothing/head/hatfur)
+	TEST_ASSERT(human.equip_to_slot_or_del(hat, ITEM_SLOT_HEAD), "Could not put on the fur hat")
+	var/hat_only = human.get_cold_protection(-12)
+	TEST_ASSERT(hat_only > 0, "A fur hat keeps out no cold at -12")
+	var/obj/item/clothing/neck/snscarf/scarf = allocate(/obj/item/clothing/neck/snscarf)
+	TEST_ASSERT(human.equip_to_slot_or_del(scarf, ITEM_SLOT_NECK), "Could not put on the scarf")
+	TEST_ASSERT(human.get_cold_protection(-12) > hat_only, "A scarf adds no warmth to a hat")

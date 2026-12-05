@@ -5,8 +5,11 @@
 // bitflags for the percentual amount of protection a piece of clothing which covers the body part offers.
 // Used with human/proc/get_heat_protection() and human/proc/get_cold_protection()
 // The values here should add up to 1.
-// Hands and feet have 2.5%, arms and legs 7.5%, each of the torso parts has 15% and the head has 30%
-#define THERMAL_PROTECTION_HEAD			0.3
+// Hands and feet have 2.5%, arms and legs 7.5%, each of the torso parts has 15% and the head with the neck has 30% //RMH EDITED
+//RMH EDITED START - the neck takes a share of the head's
+#define THERMAL_PROTECTION_HEAD			0.24
+#define THERMAL_PROTECTION_NECK			0.06
+//RMH EDITED END
 #define THERMAL_PROTECTION_CHEST		0.15
 #define THERMAL_PROTECTION_GROIN		0.15
 #define THERMAL_PROTECTION_LEG_LEFT		0.075
@@ -328,6 +331,10 @@
 	if(thermal_protection_flags)
 		if(thermal_protection_flags & HEAD)
 			thermal_protection += THERMAL_PROTECTION_HEAD
+		//RMH EDITED START
+		if(thermal_protection_flags & NECK)
+			thermal_protection += THERMAL_PROTECTION_NECK
+		//RMH EDITED END
 		if(thermal_protection_flags & CHEST)
 			thermal_protection += THERMAL_PROTECTION_CHEST
 		if(thermal_protection_flags & GROIN)
@@ -377,6 +384,8 @@
 	. = 0
 	if(flags & HEAD)
 		. += THERMAL_PROTECTION_HEAD
+	if(flags & NECK)
+		. += THERMAL_PROTECTION_NECK
 	if(flags & CHEST)
 		. += THERMAL_PROTECTION_CHEST
 	if(flags & GROIN)
@@ -438,6 +447,7 @@
 	mind.sleep_adv.advance_cycle()
 
 #undef THERMAL_PROTECTION_HEAD
+#undef THERMAL_PROTECTION_NECK //RMH EDITED
 #undef THERMAL_PROTECTION_CHEST
 #undef THERMAL_PROTECTION_GROIN
 #undef THERMAL_PROTECTION_LEG_LEFT

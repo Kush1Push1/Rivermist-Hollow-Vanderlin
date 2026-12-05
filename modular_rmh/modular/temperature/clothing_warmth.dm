@@ -52,6 +52,12 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 	if(!. && istype(src, /obj/item/clothing/cloak) && (warmth_category == CLOTHING_WARMTH_PADDED || warmth_category == CLOTHING_WARMTH_FUR))
 		return CLOAK_THERMAL_COVERAGE
 
+/// Amulets, medals and metal collars hang on the neck without covering it.
+/obj/item/clothing/neck/get_thermal_coverage()
+	. = ..()
+	if(warmth_category == CLOTHING_WARMTH_METAL)
+		. &= ~NECK
+
 /obj/item/clothing/get_heat_load()
 	var/static/list/heat_loads = list(0, 3, 8, 16, 8)
 	return warmth_category ? heat_loads[warmth_category] : 0
@@ -61,7 +67,7 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 		return 0
 	return clamp(wet.water_stacks / wet.max_water_stacks, 0, 1)
 
-/// Sets the warmth category from the type and, unless the type sets its own, the cold limit that goes with it.
+/// Sets the warmth category from the type and the cold limit that goes with it. A cold limit the type sets itself counts only if it is colder.
 /obj/item/clothing/proc/apply_warmth_category()
 	var/static/list/cold_limits = list(5, -5, -15, -30, 5)
 	warmth_category = GLOB.clothing_warmth_by_type[type]
@@ -69,18 +75,23 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 		warmth_category = find_warmth_category()
 		GLOB.clothing_warmth_by_type[type] = warmth_category
 	var/obj/item/clothing/default_type = istype(src, /obj/item/clothing/armor) ? /obj/item/clothing/armor : /obj/item/clothing
+	var/category_limit = cold_limits[warmth_category]
 	if(min_cold_protection_temperature == initial(default_type.min_cold_protection_temperature))
-		min_cold_protection_temperature = cold_limits[warmth_category]
+		min_cold_protection_temperature = category_limit
+	else if(!isnull(min_cold_protection_temperature))
+		min_cold_protection_temperature = min(min_cold_protection_temperature, category_limit)
 
 /// Works out the warmth category from what the type already says about its material.
 /obj/item/clothing/proc/find_warmth_category()
 	var/static/list/overrides = list(
 		/obj/item/clothing/armor/bellyriding_harness = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/corset = CLOTHING_WARMTH_LIGHT,
-		/obj/item/clothing/armor/gambeson/aria = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/regenerating = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/skin_armor = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/vampiric = CLOTHING_WARMTH_LIGHT,
+		/obj/item/clothing/cloak/darkcloak/bear = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/cloak/darkcloak/minotaur = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/cloak/volfmantle = CLOTHING_WARMTH_FUR,
 		/obj/item/clothing/gloves/angle = CLOTHING_WARMTH_PADDED,
 		/obj/item/clothing/gloves/angle/atgervi = CLOTHING_WARMTH_FUR,
 		/obj/item/clothing/gloves/angle/gronn = CLOTHING_WARMTH_FUR,
@@ -88,7 +99,15 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 		/obj/item/clothing/gloves/leather/duelgloves = CLOTHING_WARMTH_NORMAL,
 		/obj/item/clothing/head/crown = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/head/headband/fur = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/head/helmet/leather/volfhelm = CLOTHING_WARMTH_FUR,
 		/obj/item/clothing/head/knitcap = CLOTHING_WARMTH_PADDED,
+		/obj/item/clothing/head/mentorhat = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/head/padded/briarthorns = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/head/padded/pestra/keeper = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/head/papakha = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/head/roguehood/ravoxgorget = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/head/roguehood/rousman = CLOTHING_WARMTH_NORMAL,
+		/obj/item/clothing/neck/snscarf = CLOTHING_WARMTH_FUR,
 		/obj/item/clothing/shirt/blamellar = CLOTHING_WARMTH_METAL,
 		/obj/item/clothing/shirt/ilamellar = CLOTHING_WARMTH_METAL,
 		/obj/item/clothing/shirt/undershirt/etrdoublet = CLOTHING_WARMTH_NORMAL,
@@ -97,6 +116,8 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 	)
 	var/static/list/fur_words = list("fur", "pelt", "winter", "fleece", "bearskin", "wolfskin")
 	var/static/list/padded_words = list("gambeson", "padded", "quilt", "wool", "arming", "aketon", "jupon", "cloak", "mantle", "coat", "poncho", "shawl", "hood", "cowl")
+	// Skimpy cuts stay light even when they are quilted.
+	var/static/list/thin_words = list("bikini", " bra ")
 	var/static/list/not_padded_words = list("surcoat", "petticoat", "waistcoat")
 	var/static/list/light_words = list("linen", "silk", "loincloth", "bikini", "kini", "lingerie", "panties", "thong", "dress", "gown", "sheer", "tights", \
 		"stocking", "sash", "toga", "rags", "webbing", "undershirt", "shortshirt", "chemise", "garter", "legwear", "armsleeve", "sandal", " bra ", " bras ")
@@ -110,12 +131,14 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 	var/path_text = copytext("[type]", length("/obj/item/clothing/") + 1)
 	var/slash = findtext(path_text, "/")
 	path_text = slash ? copytext(path_text, slash + 1) : ""
-	var/description = " [replacetext(replacetext(lowertext("[path_text] [initial(name)]"), "/", " "), "_", " ")] "
+	var/description = " [replacetext(replacetext(LOWER_TEXT("[path_text] [initial(name)]"), "/", " "), "_", " ")] "
 
 	if(ispath(initial(salvage_result), /obj/item/natural/fur) || warmth_text_has(description, fur_words))
 		return CLOTHING_WARMTH_FUR
 	if(!initial(sewrepair) && (initial(anvilrepair) || ispath(initial(smeltresult), /obj/item/ingot) || initial(material_category) == ARMOR_MAT_PLATE || initial(material_category) == ARMOR_MAT_CHAINMAIL))
 		return CLOTHING_WARMTH_METAL
+	if(warmth_text_has(description, thin_words))
+		return CLOTHING_WARMTH_LIGHT
 	var/armor_text = "[initial(armor_type)]"
 	if((findtext(armor_text, "padded") && !findtext(armor_text, "/bad")) || warmth_text_has(description, padded_words, not_padded_words))
 		return CLOTHING_WARMTH_PADDED
@@ -140,7 +163,7 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 
 /// Share of the body, from 0 to 1, kept warm at this temperature. Each body part counts only its best item.
 /mob/living/carbon/human/proc/get_graded_cold_protection(temperature)
-	var/static/list/body_part_flags = list(HEAD, CHEST, GROIN, LEG_LEFT, LEG_RIGHT, FOOT_LEFT, FOOT_RIGHT, ARM_LEFT, ARM_RIGHT, HAND_LEFT, HAND_RIGHT)
+	var/static/list/body_part_flags = list(HEAD, NECK, CHEST, GROIN, LEG_LEFT, LEG_RIGHT, FOOT_LEFT, FOOT_RIGHT, ARM_LEFT, ARM_RIGHT, HAND_LEFT, HAND_RIGHT)
 	var/list/best_by_part = list()
 	for(var/obj/item/worn as anything in get_thermal_items())
 		var/fraction = worn.get_cold_protection_fraction(temperature)
@@ -159,7 +182,7 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 
 /// Degrees warm clothing adds to the heat felt, weighted by the body parts it covers.
 /mob/living/carbon/human/proc/get_clothing_heat_load()
-	var/static/list/body_part_flags = list(HEAD, CHEST, GROIN, LEG_LEFT, LEG_RIGHT, FOOT_LEFT, FOOT_RIGHT, ARM_LEFT, ARM_RIGHT, HAND_LEFT, HAND_RIGHT)
+	var/static/list/body_part_flags = list(HEAD, NECK, CHEST, GROIN, LEG_LEFT, LEG_RIGHT, FOOT_LEFT, FOOT_RIGHT, ARM_LEFT, ARM_RIGHT, HAND_LEFT, HAND_RIGHT)
 	var/list/coverages = list()
 	var/list/loads = list()
 	for(var/obj/item/worn as anything in get_thermal_items())

@@ -7,6 +7,8 @@
 	. = ..()
 	old_season_mode = CONFIG_GET(string/season_mode)
 	old_forecast = SSParticleWeather.selected_forecast
+	// The season changes below must not repaint the map under the other tests.
+	SSseason.look_frozen = TRUE
 
 /datum/unit_test/seasonal_forecasts/Destroy()
 	CONFIG_SET(string/season_mode, old_season_mode)
@@ -14,8 +16,7 @@
 		qdel(SSParticleWeather.selected_forecast)
 	SSParticleWeather.selected_forecast = old_forecast
 	old_forecast = null
-	// The season changes above also asked for the map's look to change; point it back at the real season.
-	SSseason.check_season()
+	SSseason.look_frozen = FALSE
 	return ..()
 
 /datum/unit_test/seasonal_forecasts/Run()

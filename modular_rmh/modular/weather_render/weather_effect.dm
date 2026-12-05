@@ -1,5 +1,6 @@
 /// Alpha of the fog detail layer for a main fog alpha.
 #define FOG_DETAIL_ALPHA(main_alpha) max(0, round((main_alpha) * 0.48))
+#define FOG_DETAIL_ICON 'modular_rmh/icons/effects/weather_fog_detail.dmi'
 
 /// Tiled weather texture shown on a weather plane master, kept fixed to the world as the viewer moves.
 /obj/weather_effect
@@ -162,13 +163,21 @@
 	var/obj/weather_effect/fog_parallax_detail/detail_layer
 
 /obj/weather_effect/fog_parallax/Destroy()
-	if(detail_layer)
-		vis_contents -= detail_layer
-		QDEL_NULL(detail_layer)
+	remove_detail_layer()
 	return ..()
+
+/obj/weather_effect/fog_parallax/proc/remove_detail_layer()
+	if(!detail_layer)
+		return
+	vis_contents -= detail_layer
+	QDEL_NULL(detail_layer)
 
 /obj/weather_effect/fog_parallax/configure(datum/particle_weather/weather, effect_alpha)
 	. = ..()
+	// Only a weather drawn in the detail sheet gets the second layer.
+	if(!icon_exists(FOG_DETAIL_ICON, weather.weather_icon_state))
+		remove_detail_layer()
+		return
 	if(!detail_layer)
 		detail_layer = new
 	if(!(detail_layer in vis_contents))
@@ -181,13 +190,11 @@
 
 /obj/weather_effect/fog_parallax/clear_visual()
 	. = ..()
-	if(detail_layer)
-		vis_contents -= detail_layer
-		QDEL_NULL(detail_layer)
+	remove_detail_layer()
 
 /// Fainter fog layer that drifts slowly on its own over the main fog texture.
 /obj/weather_effect/fog_parallax_detail
-	icon = 'modular_rmh/icons/effects/weather_fog_detail.dmi'
+	icon = FOG_DETAIL_ICON
 	appearance_flags = KEEP_TOGETHER
 
 /obj/weather_effect/fog_parallax_detail/proc/configure_detail(datum/particle_weather/weather, new_tile_size, new_tile_count, effect_alpha)
@@ -212,3 +219,4 @@
 	animate(pixel_w = 0, pixel_z = 0, time = max(360, round(drift_time * 1.05)), easing = SINE_EASING)
 
 #undef FOG_DETAIL_ALPHA
+#undef FOG_DETAIL_ICON

@@ -29,6 +29,8 @@
 #define WEATHER_FORECAST_DELAY_MAX (5 MINUTES)
 /// How long before a forecast weather starts characters outdoors get the last notice.
 #define WEATHER_LATE_NOTICE_TIME (30 SECONDS)
+/// Weather stops hurting once the pain felt reaches this: enough to dull the senses, short of where shock starts to build.
+#define WEATHER_PAIN_CAP 60
 //RMH EDITED END
 
 #define MAX_LAYER_SNOW_LEVELS 3
