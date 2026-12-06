@@ -635,18 +635,27 @@
 
 /atom/movable/screen/cmode
 	name = "combat mode"
-	desc = "Toggle combat mode. The marks above the button show available dodge charges."
+	desc = "Left click: combat mode. Right click: yield. Middle click: compliance, no resisting grabs, ties or strips. The marks above the button show available dodge charges."
 	icon_state = "combat0"
 	icon = 'icons/mob/roguehud.dmi'
 	screen_loc = rogueui_cmode
 	maptext_width = 32
 	maptext_height = 12
 	maptext_y = 21
+	/// Stops one middle click from flipping compliance twice.
+	COOLDOWN_DECLARE(compliance_click_cooldown)
 
 /atom/movable/screen/cmode/Click(location, control, params)
 	var/list/modifiers = params2list(params)
 	if(isliving(usr))
 		var/mob/living/L = usr
+		if(LAZYACCESS(modifiers, MIDDLE_CLICK))
+			if(!COOLDOWN_FINISHED(src, compliance_click_cooldown))
+				return
+			COOLDOWN_START(src, compliance_click_cooldown, 0.5 SECONDS)
+			L.playsound_local(L, 'sound/misc/click.ogg', 100)
+			L.toggle_compliance()
+			return
 		L.playsound_local(L, 'sound/misc/click.ogg', 100)
 		if(LAZYACCESS(modifiers, RIGHT_CLICK))
 			L.toggle_submit()

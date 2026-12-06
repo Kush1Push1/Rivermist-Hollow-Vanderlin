@@ -1402,7 +1402,9 @@
 
 	SEND_SIGNAL(src, COMSIG_LIVING_RESIST, src)
 	//resisting grabs (as if it helps anyone...)
-	if(!HAS_TRAIT(src, TRAIT_RESTRAINED) && pulledby)
+	var/mob/living/living_puller = pulledby
+	// A compliant grabber lets even a tied prisoner slip away.
+	if(pulledby && (!HAS_TRAIT(src, TRAIT_RESTRAINED) || (istype(living_puller) && living_puller.is_compliant())))
 		log_combat(src, pulledby, "resisted grab")
 		resist_grab()
 		return
@@ -1500,6 +1502,47 @@
 		REMOVE_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
 	had_pacifist = FALSE
 	src.visible_message("<span class='notice'>[src] no longer yields!</span>")
+	return TRUE
+
+/// TRUE while compliance mode is on: others' grabs hold, ties and strips go fast, held mobs slip free.
+/mob/living/proc/is_compliant()
+	return compliance
+
+/// TRUE when the Compliant vice keeps compliance mode on.
+/mob/living/proc/is_compliance_locked()
+	return has_quirk(/datum/quirk/negative/compliant)
+
+/// Turns compliance mode on or off with no message; returns TRUE when the mode changed.
+/mob/living/proc/set_compliance(new_state)
+	new_state = !!new_state
+	if(compliance == new_state)
+		return FALSE
+	compliance = new_state
+	if(compliance)
+		apply_status_effect(/datum/status_effect/compliance)
+	else
+		remove_status_effect(/datum/status_effect/compliance)
+	return TRUE
+
+/// Flips compliance mode for the player; the Compliant vice keeps it on.
+/mob/living/proc/toggle_compliance()
+	if(compliance && is_compliance_locked())
+		to_chat(src, span_warning("My Compliant vice keeps me from resisting."))
+		return FALSE
+	set_compliance(!compliance)
+	if(compliance)
+		to_chat(src, span_notice("I stop resisting. Others can grab, tie and strip me with ease."))
+	else
+		to_chat(src, span_notice("I will resist grabs, ties and strips again."))
+	return TRUE
+
+/// Tells user that src does not resist, unless user turned compliance notices off.
+/mob/living/proc/show_compliance_notice(mob/user)
+	if(!compliance || user == src || !user?.client?.prefs)
+		return FALSE
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/compliance_notices))
+		return FALSE
+	to_chat(user, span_notice("[src] does not resist."))
 	return TRUE
 
 /mob/living/proc/show_surrender_flag()
@@ -1758,7 +1801,10 @@
 /mob/living/resist_grab(moving_resist)
 	. = TRUE
 
-	if(HAS_TRAIT(src, TRAIT_RESTRAINED))
+	var/mob/living/L = pulledby
+	var/grabber_compliant = istype(L) && L.is_compliant()
+
+	if(HAS_TRAIT(src, TRAIT_RESTRAINED) && !grabber_compliant)
 		to_chat(src, span_warning("I'm restrained!"))
 		return
 
@@ -1767,12 +1813,11 @@
 	//	pulledby.stop_pulling()
 	//	return FALSE
 
-	if(!MOBTIMER_FINISHED(pulledby, MT_RESIST_GRAB, 2 SECONDS))
+	if(!grabber_compliant && !MOBTIMER_FINISHED(pulledby, MT_RESIST_GRAB, 2 SECONDS))
 		return
 
 	var/wrestling_diff = 0
 	var/resist_chance = BASE_GRAB_RESIST_CHANCE
-	var/mob/living/L = pulledby
 	var/combat_modifier = 1
 
 	// Modifier of pulledby against the resisting src
@@ -1830,6 +1875,9 @@
 	if(time_grabbed)
 		resist_chance += min(time_grabbed / 50, 20) // Up to +20% after long grabs
 
+	if(grabber_compliant)
+		resist_chance = 100
+
 	if(moving_resist) //we resisted by trying to move
 		client?.move_delay = world.time + 50
 
@@ -1864,7 +1912,7 @@
 
 /mob/living/carbon/human/resist_grab(moving_resist)
 	var/mob/living/L = pulledby
-	if(ishuman(L))
+	if(ishuman(L) && !is_compliant() && !L.is_compliant())
 		var/mob/living/carbon/human/H = L
 		if((HAS_TRAIT(H, TRAIT_NOSEGRAB) && !HAS_TRAIT(src, TRAIT_MISSING_NOSE)) || (HAS_TRAIT(H, TRAIT_EARGRAB) && HAS_TRAIT(src, TRAIT_TINY)))
 			var/obj/item/bodypart/head = get_bodypart(BODY_ZONE_HEAD)
@@ -1926,8 +1974,9 @@
 	var/surrender_mod = 1
 	if(isliving(who))
 		var/mob/living/L = who
-		if(L.surrendering)
+		if(L.surrendering || L.is_compliant())
 			surrender_mod = 0.5
+		L.show_compliance_notice(src)
 
 	if(!who.Adjacent(src))
 		return
@@ -1980,7 +2029,12 @@
 		who.visible_message("<span class='notice'>[src] tries to put [what] on [who].</span>", \
 						"<span class='notice'>[src] tries to put [what] on you.</span>", null, null, src)
 		to_chat(src, "<span class='notice'>I try to put [what] on [who]...</span>")
-		if(do_after(src, what.equip_delay_other, who))
+		var/equip_mod = 1
+		var/mob/living/living_who = who
+		if(istype(living_who) && living_who.is_compliant())
+			equip_mod = 0.5
+			living_who.show_compliance_notice(src)
+		if(do_after(src, what.equip_delay_other * equip_mod, who))
 			if(what && Adjacent(who) && what.mob_can_equip(who, src, final_where, TRUE, TRUE))
 				if(temporarilyRemoveItemFromInventory(what))
 					if(where_list)

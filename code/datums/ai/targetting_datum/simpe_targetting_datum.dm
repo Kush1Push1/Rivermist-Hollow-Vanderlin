@@ -229,6 +229,23 @@
 
 	return TRUE
 
+/// TRUE while target harmed this mob or its pack recently; lying or yielding then gives no shelter.
+/datum/targetting_datum/proc/holds_grudge(mob/living/living_mob, mob/living/target)
+	var/list/grudges = living_mob?.ai_controller?.blackboard[BB_MOB_GRUDGES]
+	var/harmed_at = grudges?[target]
+	if(isnull(harmed_at))
+		return FALSE
+	if(harmed_at + MOB_GRUDGE_DURATION >= world.time)
+		return TRUE
+	living_mob.ai_controller.remove_thing_from_blackboard_key(BB_MOB_GRUDGES, target)
+	return FALSE
+
+/proc/is_handcuffed_human(mob/living/target)
+	if(!ishuman(target))
+		return FALSE
+	var/mob/living/carbon/human/human_target = target
+	return !!human_target.handcuffed
+
 /// Returns true if this targetting datum should let horny AI pre-empt combat targeting.
 /datum/targetting_datum/proc/should_prioritize_horny_targets(mob/living/living_mob)
 	return FALSE
@@ -278,6 +295,8 @@
 		return FALSE
 	if(should_prioritize_horny_targets(living_mob) && is_selected_horny_target(living_mob, living_target))
 		return FALSE
+	if(holds_grudge(living_mob, living_target))
+		return !is_handcuffed_human(living_target)
 
 	var/can_attack_target = TRUE
 	if(HAS_TRAIT(living_target, TRAIT_PACIFISM) || living_target.surrendering)
@@ -336,7 +355,11 @@
 				return TRUE
 			living_mob.ai_controller.remove_thing_from_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST, L)
 		var/is_selected_horny_match = is_selected_horny_target(living_mob, L)
-		if(is_selected_horny_match || HAS_TRAIT(L, TRAIT_PACIFISM) || L.surrendering)
+		if(is_selected_horny_match)
+			return FALSE
+		if(holds_grudge(living_mob, L))
+			return !is_handcuffed_human(L)
+		if(HAS_TRAIT(L, TRAIT_PACIFISM) || L.surrendering)
 			return FALSE
 		if((L.body_position == LYING_DOWN) && !L.get_active_held_item() && L.ckey && !L.cmode) //if is laying and holding nothing, and not in cmode. Ignore.
 			return FALSE

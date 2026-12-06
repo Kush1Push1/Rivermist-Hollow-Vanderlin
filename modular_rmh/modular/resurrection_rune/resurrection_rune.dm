@@ -1,6 +1,8 @@
 #define RUNE_REBUILD_DELAY 5 SECONDS
 #define RUNE_REVIVE_DELAY 1 SECONDS
 #define RUNE_REVIVE_LOCKOUT 10 SECONDS
+/// Full heal minus organ replacement; organs are restored without swapping fitted prosthetics.
+#define RUNE_BODY_HEAL_FLAGS (ADMIN_HEAL_ALL & ~(HEAL_ORGANS|HEAL_REFRESH_ORGANS))
 #define RUNE_HARD_CRIT_AUTO_DELAY 10 MINUTES
 #define RUNE_REVIVAL_TITHE_MIN 20
 #define RUNE_REVIVAL_TITHE_MAX 50
@@ -507,7 +509,7 @@
 	linked_mind.current = new_body
 	linked_mind.transfer_to(new_body)
 	linked_mind.grab_ghost(TRUE)
-	new_body.flash_act()
+	new_body.rune_return_glow()
 	if(outlaw_redirected)
 		explain_outlaw_redirect(new_body)
 
@@ -1049,7 +1051,8 @@
 	if(outlaw_redirected)
 		explain_outlaw_redirect(body)
 	body.defeat_suppress_heal_cleanup = TRUE
-	body.revive(ADMIN_HEAL_ALL, force_grab_ghost = TRUE)
+	heal_body_for_rune(body)
+	body.revive(HEAL_ADMIN, force_grab_ghost = TRUE)
 	body.defeat_suppress_heal_cleanup = FALSE
 	// After the strip and the move, so only quest items that came home count.
 	fail_contracts_on_rune_rescue(body)
@@ -1072,7 +1075,7 @@
 		clear_rot_and_zombie_state(body, was_zombie)
 
 	body.grab_ghost(TRUE)
-	body.flash_act()
+	body.rune_return_glow()
 	apply_revival_debuffs(body, voluntary, rune_charge_result, apply_defeat_trauma = !had_defeat_knockout)
 	apply_defeat_rune_cost(body, rune_charge_result)
 	apply_revival_side_effects(body, voluntary, return_turf)
@@ -1086,6 +1089,20 @@
 		var/rune_primer = "The rune runs on a handful of charges that return slowly over time. Each call after the first costs more of your coin and blood, and spending your last leaves the rune silent until it recharges. The rune-weariness and wounds it left behind can be mended by a town healer or at a shrine."
 		to_chat(body, span_notice("Steady yourself - and remember how [span_tooltip(rune_primer, "the rune that saved you")] works, lest your next fall be your last."))
 	apply_resurrection_trauma(body)
+
+/// Heals wounds and regrows lost limbs and organs, keeping the limbs, eyes and organs chosen at spawn.
+/datum/resurrection_rune_controller/proc/heal_body_for_rune(mob/living/carbon/body)
+	RegisterSignal(body, COMSIG_CARBON_REGENERATE_LIMBS, PROC_REF(keep_chosen_limb_zones))
+	body.fully_heal(RUNE_BODY_HEAL_FLAGS)
+	UnregisterSignal(body, COMSIG_CARBON_REGENERATE_LIMBS)
+	body.restore_organs_for_rune()
+
+/// Limb zones chosen at spawn as prosthetic or missing are not regrown as natural limbs.
+/datum/resurrection_rune_controller/proc/keep_chosen_limb_zones(mob/living/carbon/source, list/excluded_zones)
+	SIGNAL_HANDLER
+	if(ishuman(source))
+		var/mob/living/carbon/human/human_source = source
+		excluded_zones |= human_source.get_chosen_limb_zones()
 
 /// Outlaws wake in the law's cell, not beside their own rune. Say so, or it reads as a teleport bug.
 /datum/resurrection_rune_controller/proc/explain_outlaw_redirect(mob/living/carbon/body)
@@ -1962,6 +1979,7 @@
 #undef RUNE_REBUILD_DELAY
 #undef RUNE_REVIVE_DELAY
 #undef RUNE_REVIVE_LOCKOUT
+#undef RUNE_BODY_HEAL_FLAGS
 #undef RUNE_HARD_CRIT_AUTO_DELAY
 #undef RUNE_REVIVAL_TITHE_MIN
 #undef RUNE_REVIVAL_TITHE_MAX

@@ -78,7 +78,7 @@
 		return
 
 	var/surrender_mod = 1
-	if(C.surrendering || HAS_TRAIT(C, TRAIT_BAGGED))
+	if(C.surrendering || C.is_compliant() || HAS_TRAIT(C, TRAIT_BAGGED))
 		surrender_mod = 0.5
 
 	if(user.aimheight >= 5)
@@ -86,6 +86,7 @@
 			if(C.num_hands)
 				C.visible_message(span_warning("[user] is trying to tie [C]'s arms with [src.name]!"), span_danger("[user] is trying to tie my arms with [src.name]!"))
 				playsound(src, tie_sound, 75, TRUE)
+				C.show_compliance_notice(user)
 
 				if(do_after(user, cuffing_time * surrender_mod, C) && C.num_hands)
 					if(apply_cuffs(C, user, leg = FALSE))
@@ -102,8 +103,9 @@
 			if(C.num_legs)
 				C.visible_message(span_warning("[user] is trying to tie [C]'s legs with [src.name]!"), span_danger("[user] is trying to tie my legs with [src.name]!"))
 				playsound(src, tie_sound, 75, TRUE)
+				C.show_compliance_notice(user)
 
-				if(do_after(user, cuffing_time * (C.surrendering ? 0.5 : 1), C) && C.num_legs)
+				if(do_after(user, cuffing_time * ((C.surrendering || C.is_compliant()) ? 0.5 : 1), C) && C.num_legs)
 					if(apply_cuffs(C, user, leg = TRUE))
 						C.visible_message(span_warning("[user] ties [C]' legs with [src.name]."), span_danger("[user] ties my legs up with [src.name]."))
 						SSblackbox.record_feedback("tally", "legcuffs", 1, type)

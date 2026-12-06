@@ -1,4 +1,8 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/bondage/flesh_wall,
+/turf/open/floor/naturalstone,
+/area/under/rmh_bogforest_caves/mindflayer)
 "ab" = (
 /obj/structure/flora/tree,
 /turf/open/water/swamp,
@@ -34420,7 +34424,7 @@ QH
 QH
 QH
 QH
-qy
+aa
 qy
 qy
 qy
@@ -34824,7 +34828,7 @@ QH
 QH
 QH
 QH
-qy
+aa
 qy
 qy
 qy
@@ -35228,7 +35232,7 @@ QH
 QH
 QH
 QH
-qy
+aa
 qy
 qy
 qy

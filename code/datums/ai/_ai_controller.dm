@@ -348,6 +348,8 @@ have ways of interacting with a specific atom and control it. They posses a blac
 	if(attacker == pawn || QDELETED(attacker))
 		return
 	set_blackboard_key(BB_LAST_ATTACKED_AT, world.time)
+	if(isliving(attacker) && isliving(pawn))
+		record_mob_grudge(pawn, attacker)
 	enter_alert_mode(AI_ALERT_ON_ATTACK_TIME)
 	if(ai_status == AI_STATUS_IDLE)
 		set_ai_status(AI_STATUS_ON)

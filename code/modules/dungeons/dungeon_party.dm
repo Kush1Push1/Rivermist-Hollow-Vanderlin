@@ -207,33 +207,26 @@
 /datum/dungeon_run/proc/is_mustered(datum/pocket_dimension/dungeon/source_room)
 	return !length(get_muster_missing(source_room))
 
-/// Moves a single member to a target room's entry turf, dragging pulled cargo.
+/// Moves a single member to a target room's entry turf with what they pull, grab or carry.
 /datum/dungeon_run/proc/move_member_through(mob/living/member, datum/pocket_dimension/dungeon/target, datum/pocket_dimension/dungeon/source_room)
 	var/turf/entry_turf = target.get_entry_turf()
 	if(!entry_turf)
 		return FALSE
-	var/list/atom/movable/dragged = list()
-	if(member.pulling && !QDELETED(member.pulling))
-		dragged += member.pulling
-	for(var/obj/item/grabbing/grab_item in member.held_items)
-		if(grab_item.grabbed && !QDELETED(grab_item.grabbed) && ismovable(grab_item.grabbed))
-			dragged |= grab_item.grabbed
-	member.forceMove(entry_turf)
+	var/list/atom/movable/dragged = member.get_passage_company()
+	for(var/mob/living/participant in dragged)
+		if(is_run_participant(participant))
+			dragged -= participant // another cohort iteration performs its authoritative hooks
+	member.pass_with_company(CALLBACK(member, TYPE_PROC_REF(/atom/movable, forceMove), entry_turf), company = dragged)
 	if(get_turf(member) != entry_turf)
 		return FALSE
 	source_room?.current_trait?.on_mob_exited(source_room, member)
 	on_member_entered_room(target, member)
-	for(var/atom/movable/cargo as anything in dragged)
-		if(isliving(cargo) && is_run_participant(cargo))
-			continue // another cohort iteration performs its authoritative hooks
-		var/turf/drop_turf = target.get_drop_turf(cargo) || entry_turf
-		cargo.forceMove(drop_turf)
-		if(isliving(cargo))
-			var/mob/living/dragged_living = cargo
-			if(!is_run_participant(dragged_living))
-				add_forced_entrant(dragged_living)
-				source_room?.current_trait?.on_mob_exited(source_room, dragged_living)
-				on_member_entered_room(target, dragged_living)
+	for(var/mob/living/dragged_living in dragged)
+		if(QDELETED(dragged_living) || !target.contains_turf(get_turf(dragged_living)))
+			continue
+		add_forced_entrant(dragged_living)
+		source_room?.current_trait?.on_mob_exited(source_room, dragged_living)
+		on_member_entered_room(target, dragged_living)
 	return TRUE
 
 /// Names of present members who still gate a muster from this room (conscious,
@@ -562,8 +555,7 @@
 		var/mob/living/member = get_mob_by_ckey(member_ckey)
 		if(!member || !member.Adjacent(src))
 			continue
-		if(break_room.enter_mob(member, get_turf(src), src))
-			active_run.on_member_entered_room(break_room, member, TRUE)
+		if(enter_room_with_company(member, break_room))
 			descended++
 	if(!descended)
 		to_chat(leader, span_warning("No one was close enough to descend."))

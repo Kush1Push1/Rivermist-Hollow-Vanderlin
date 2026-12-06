@@ -836,6 +836,15 @@
 	if(!anus)
 		anus = new /obj/item/organ/genitals/filling_organ/anus
 		anus.Insert(user, TRUE)
+	// Bodies built before their gender was set drop the other sex's organs; strapons and ovipositors stay.
+	var/static/list/male_only_slots = list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES)
+	var/static/list/female_only_slots = list(ORGAN_SLOT_WOMB, ORGAN_SLOT_VAGINA)
+	var/list/mismatched_slots = gender == MALE ? female_only_slots : (gender == FEMALE ? male_only_slots : null)
+	for(var/organ_slot in mismatched_slots)
+		for(var/obj/item/organ/genitals/organ as anything in getorganslotlist(organ_slot))
+			if(organ.is_false_organ() || istype(organ, /obj/item/organ/genitals/penis/ovipositor))
+				continue
+			remove_gender_potion_genital_organ(organ)
 	if(gender == MALE)
 		var/obj/item/organ/genitals/filling_organ/testicles/testicles = user.getorganslot(ORGAN_SLOT_TESTICLES)
 		if(!testicles)
@@ -876,22 +885,6 @@
 			else
 				vagina = new vagina_organ
 			vagina.Insert(user, TRUE)
-		if(prob(5)) //5 chance to be dickgirl.
-			var/obj/item/organ/genitals/filling_organ/testicles/testicles = user.getorganslot(ORGAN_SLOT_TESTICLES)
-			if(!testicles)
-				if(!show_genitals)
-					testicles = new /obj/item/organ/genitals/filling_organ/testicles/invisible
-				else
-					testicles = new ball_organ
-				testicles.organ_size = rand(ball_min, ball_max)
-				testicles.Insert(user, TRUE)
-			var/obj/item/organ/genitals/penis/penis = user.getorganslot(ORGAN_SLOT_PENIS)
-			if(!penis)
-				// The penis type shapes the body, so a hidden one keeps it; show_genitals only changes looks.
-				penis = new penis_organ
-				penis.length_cm = get_random_penis_length()
-				penis.organ_size = get_penis_visual_size(penis.length_cm)
-				penis.Insert(user, TRUE)
 	if(iscarbon(user))
 		var/mob/living/carbon/carbon_user = user
 		carbon_user.update_body_parts()
