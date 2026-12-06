@@ -493,6 +493,13 @@
 	if(get_current_linkable_body(linked_mind))
 		resurrecting -= linked_mind
 		return
+	// Only a connected ghost can fill and shape the body. Without one the soul is in another mob
+	// (a shapeshift form) or offline, and the body would stay an empty shell holding its mind.
+	// process() offers the ghost-return action once a connected ghost exists.
+	var/mob/dead/observer/ghostie = linked_mind.get_ghost(TRUE, TRUE)
+	if(!ghostie?.client?.prefs)
+		resurrecting -= linked_mind
+		return
 
 	var/turf/destination_turf = sub_rune.get_resurrection_destination(linked_mind = linked_mind)
 	if(!destination_turf)
@@ -501,9 +508,7 @@
 
 	var/outlaw_redirected = sub_rune.uses_outlaw_redirect(null, linked_mind)
 	var/mob/living/carbon/new_body = new mob_type(destination_turf)
-	var/mob/ghostie = linked_mind.get_ghost(TRUE)
-	if(ghostie?.client?.prefs)
-		linked_mind.apply_prefs_to_remade_body(ghostie.client.prefs, new_body)
+	linked_mind.apply_prefs_to_remade_body(ghostie.client.prefs, new_body)
 
 	// Mind transfer expects the new body to briefly be the current body first.
 	linked_mind.current = new_body
@@ -691,6 +696,9 @@
 		linked_body_by_mind.Remove(linked_mind)
 	if(linked_mind && (linked_mind?.current == target || QDELETED(linked_mind?.current)))
 		linked_mind.current = null
+	// A werewolf's beast body is deleted on every change back; the mind already has its human body.
+	if(get_current_linkable_body(linked_mind))
+		return
 	if(can_auto_remake_deleted_body(linked_mind))
 		// The body is going, so insured items still on it are saved too.
 		linked_mind.rune_insurance?.pull_to_vault(get_turf(target), target, include_body = TRUE)
