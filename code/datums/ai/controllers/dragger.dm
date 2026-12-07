@@ -13,6 +13,8 @@
 		/datum/ai_planning_subtree/dragger_hunting,
 		/datum/ai_planning_subtree/simple_find_nearest_target_to_flee/dragger,
 		/datum/ai_planning_subtree/flee_target/dragger,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/no_flee/dragger,
 		/datum/ai_planning_subtree/dragger_drag_victim
 	)
