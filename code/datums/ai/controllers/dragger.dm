@@ -1,4 +1,6 @@
 /datum/ai_controller/dragger
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+	horny_profile_type = /datum/horny_family_profile/undead/dragger
 	movement_delay = 0.3 SECONDS
 	ai_movement = /datum/ai_movement/hybrid_pathing
 	blackboard = list(

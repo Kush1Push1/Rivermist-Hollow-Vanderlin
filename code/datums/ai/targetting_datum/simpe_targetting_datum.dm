@@ -41,7 +41,20 @@
 		var/mob/living/carbon/human/human_target = target
 		if(!can_use_horny_ai_target(living_mob, human_target))
 			return FALSE
+	if(living_mob.ai_controller?.horny_claims_fallen && !horny_target_has_fallen(living_mob, target))
+		return FALSE
 	return is_horny_pref_target(living_mob, target)
+
+/// For hunters that claim the fallen: down, in crit, yielded, bound, or already in this hunter's hold.
+/proc/horny_target_has_fallen(mob/living/hunter, atom/target)
+	var/mob/living/living_target = target
+	if(!istype(living_target))
+		return FALSE
+	if(living_target.body_position == LYING_DOWN || living_target.stat >= SOFT_CRIT || living_target.buckled)
+		return TRUE
+	if(living_target.pulledby == hunter || horny_target_gives_in(living_target))
+		return TRUE
+	return is_handcuffed_human(living_target)
 
 /datum/targetting_datum/proc/can_engage_target(mob/living/living_mob, atom/target)
 	return can_attack(living_mob, target) || should_disarm(living_mob, target)

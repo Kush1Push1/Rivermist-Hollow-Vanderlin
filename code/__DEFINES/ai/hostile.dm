@@ -89,6 +89,8 @@
 #define BB_HORNY_WEB_SPAT_AT "BB_horny_web_spat_at"
 /// world.time until which a webbed, fallen target lies presented: the bear-down needs no roll.
 #define BB_HORNY_PRESENTED_UNTIL "BB_horny_presented_until"
+/// world.time before which a gazing hunter cannot stare its target still again.
+#define BB_HORNY_GAZE_COOLDOWN "BB_horny_gaze_cooldown"
 
 /// Flag to set on or off if you want your mob to prioritise running away
 #define BB_BASIC_MOB_FLEEING "BB_basic_fleeing"

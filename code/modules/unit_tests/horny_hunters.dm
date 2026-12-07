@@ -22,7 +22,10 @@
 
 /datum/unit_test/give_genitals_matches_gender/Run()
 	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human/species/human/northern)
-	TEST_ASSERT(body.getorganslot(ORGAN_SLOT_PENIS), "Test setup: a fresh clientless human spawns male with a penis.")
+	// Spawn customizers may roll the penis off, so the male organs are set up here rather than trusted.
+	body.gender = MALE
+	body.give_genitals()
+	TEST_ASSERT(body.getorganslot(ORGAN_SLOT_PENIS), "Test setup: a male body should have a penis.")
 	body.gender = FEMALE
 	body.give_genitals()
 	TEST_ASSERT(body.getorganslot(ORGAN_SLOT_VAGINA), "A female body should get a vagina.")

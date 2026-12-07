@@ -58,3 +58,28 @@
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/opportunistic,
 		/datum/ai_planning_subtree/basic_ranged_attack_subtree,
 	)
+
+/// Skeletons hunt as undead; their bone cock picks the funny-bone acts.
+/datum/ai_controller/orc/skeleton
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+
+	planning_subtrees = list(
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
+		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
+		/datum/ai_planning_subtree/basic_melee_attack_subtree,
+	)
+
+/datum/ai_controller/orc_ranged/skeleton
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+
+	planning_subtrees = list(
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
+		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
+		/datum/ai_planning_subtree/spacing/ranged,
+		/datum/ai_planning_subtree/basic_melee_attack_subtree/opportunistic,
+		/datum/ai_planning_subtree/basic_ranged_attack_subtree,
+	)

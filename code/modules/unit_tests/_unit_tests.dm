@@ -104,6 +104,7 @@
 #include "focus_only_tests.dm"
 #include "heeled_shoes.dm"
 #include "horny_hunters.dm"
+#include "horny_mob_families.dm"
 #include "hostile_ai_grab.dm"
 #include "impact_marks.dm"
 #include "infinite_dungeons.dm"

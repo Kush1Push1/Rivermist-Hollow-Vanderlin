@@ -4573,6 +4573,8 @@
 #include "modular_rmh\code\datums\ai\horny_ai\horny_hunt.dm"
 #include "modular_rmh\code\datums\ai\horny_ai\horny_prep_steps.dm"
 #include "modular_rmh\code\datums\ai\horny_ai\horny_profile.dm"
+#include "modular_rmh\code\datums\ai\horny_ai\horny_profile_families.dm"
+#include "modular_rmh\code\datums\ai\horny_ai\horny_profile_variants.dm"
 #include "modular_rmh\code\datums\ai\horny_ai\horny_reactions.dm"
 #include "modular_rmh\code\datums\ai\horny_ai\horny_seize.dm"
 #include "modular_rmh\code\datums\ai\horny_ai\horny_subtrees.dm"

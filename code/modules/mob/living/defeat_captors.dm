@@ -601,7 +601,8 @@
 			continue
 		add_pack_member(nearby)
 	victim.kidnap_reservation = WEAKREF(captor)
-	timer_id = addtimer(CALLBACK(src, PROC_REF(tick)), KIDNAP_SESSION_TICK, TIMER_STOPPABLE | TIMER_LOOP)
+	// finish() deletes this from inside the loop's own tick; TIMER_DELETE_ME lets Destroy() stop a timer that is mid-call.
+	timer_id = addtimer(CALLBACK(src, PROC_REF(tick)), KIDNAP_SESSION_TICK, TIMER_STOPPABLE | TIMER_LOOP | TIMER_DELETE_ME)
 	return ..()
 
 /datum/roadside_captivity/Destroy(force)

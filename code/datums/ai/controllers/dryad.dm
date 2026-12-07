@@ -1,4 +1,6 @@
 /datum/ai_controller/basic_controller/dryad
+	horny_pref_family_flag = HORNY_MOB_TYPE_FAE
+	horny_claims_fallen = TRUE
 	blackboard = list(
 		BB_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
 		BB_PET_TARGETING_DATUM = new /datum/targetting_datum/basic/not_friends(),

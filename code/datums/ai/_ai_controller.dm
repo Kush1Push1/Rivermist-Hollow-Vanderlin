@@ -20,6 +20,10 @@ have ways of interacting with a specific atom and control it. They posses a blac
 	var/ai_traits
 	/// Which horny-mob family this controller belongs to for player ERP filtering.
 	var/horny_pref_family_flag = NONE
+	/// Horny profile type this controller hunts with; null takes the root profile of its family.
+	var/horny_profile_type
+	/// Horny AI only claims targets that are down, yielded or already in its hold, so a boss fights first.
+	var/horny_claims_fallen = FALSE
 	///Current actions planned to be performed by the AI in the upcoming plan
 	var/list/planned_behaviors
 	///Current actions being performed by the AI.

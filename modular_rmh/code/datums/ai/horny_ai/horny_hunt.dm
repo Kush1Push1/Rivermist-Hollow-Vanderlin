@@ -79,6 +79,8 @@
 	controller.clear_blackboard_key(BB_HORNY_PRESENTED_UNTIL)
 
 	basic_mob.visible_message(span_boldwarning(basic_mob.get_horny_seek_message(target_living)))
+	var/datum/horny_family_profile/notice_profile = basic_mob.get_horny_family_profile()
+	notice_profile.on_notice(controller, basic_mob, target_living)
 
 	SEND_SIGNAL(basic_mob, COMSIG_SET_ERECT_STATE, 4)
 
@@ -281,9 +283,11 @@
 	update_hunt_speed(controller, basic_mob, interaction_anchor, profile)
 	return FALSE
 
-/// Throw, circle, lash or pounce, in that order. TRUE when a move took this beat.
+/// Throw, gaze, circle, lash or pounce, in that order. TRUE when a move took this beat.
 /datum/ai_behavior/horny/proc/try_hunt_tactics(datum/ai_controller/controller, mob/living/basic_mob, mob/living/target_living, datum/horny_family_profile/profile)
 	if(horny_throw_trap(basic_mob, target_living, controller, profile))
+		return TRUE
+	if(horny_gaze(basic_mob, target_living, controller, profile))
 		return TRUE
 	if(profile.circles_behind && horny_circle_target(basic_mob, target_living, controller, src))
 		return TRUE

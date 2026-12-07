@@ -1,4 +1,6 @@
 /datum/ai_controller/fiend
+	horny_pref_family_flag = HORNY_MOB_TYPE_INFERNALS
+	horny_claims_fallen = TRUE
 	movement_delay = 1 SECONDS
 	ai_movement = /datum/ai_movement/hybrid_pathing
 

@@ -1,4 +1,6 @@
 /datum/ai_controller/crawler
+	horny_pref_family_flag = HORNY_MOB_TYPE_ELEMENTALS
+	horny_profile_type = /datum/horny_family_profile/elementals/crawler
 	movement_delay = 0.6 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing
