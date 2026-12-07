@@ -2854,6 +2854,17 @@
 /mob/living/proc/can_look_up()
 	return !((next_move > world.time) || incapacitated(IGNORE_RESTRAINTS|IGNORE_GRAB))
 
+/// Click cooldown after starting a look-around.
+#define LOOK_AROUND_COOLDOWN (CLICK_CD_EXHAUSTED / 2)
+/// Look-around time before perception, halved afterwards.
+#define LOOK_AROUND_BASE_TIME (5 SECONDS)
+/// Look-around time cut per Tracking skill level.
+#define LOOK_AROUND_TIME_PER_TRACKING 2.5
+/// Shortest a look-around can take before the keen eye quirk.
+#define LOOK_AROUND_MIN_TIME 2
+/// Chance to spot a hidden mob added per Tracking skill level.
+#define LOOK_AROUND_SPOT_PER_TRACKING 5
+
 /mob/living/proc/look_around()
 	if(!client)
 		return
@@ -2865,85 +2876,96 @@
 		return
 	if(!can_look_up())
 		return
-	changeNext_move(CLICK_CD_EXHAUSTED)
+	changeNext_move(LOOK_AROUND_COOLDOWN)
 	if(m_intent != MOVE_INTENT_SNEAK)
 		visible_message(span_info("[src] looks around."), span_info("I look around."))
-	var/looktime = 5 SECONDS - (GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) * 2)
+	if(do_after(src, get_look_around_time()))
+		finish_look_around()
+
+/// How long one look-around takes: half the old perception time, then minus Tracking skill.
+/mob/living/proc/get_look_around_time()
+	var/looktime = (LOOK_AROUND_BASE_TIME - (GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) * 2)) / 2
+	looktime -= GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/tracking) * LOOK_AROUND_TIME_PER_TRACKING
+	looktime = max(looktime, LOOK_AROUND_MIN_TIME)
 	if(has_quirk(/datum/quirk/positive/keen_eye))
 		looktime *= 0.25
-	if(do_after(src, looktime))
-		// var/huhsneak
-		SEND_GLOBAL_SIGNAL(COMSIG_MOB_ACTIVE_PERCEPTION, src)
-		for(var/mob/living/M in oview(7, src))
-			if(see_invisible < M.invisibility)
-				continue
-			if(HAS_TRAIT(M, TRAIT_IMPERCEPTIBLE)) // Check if the mob is affected by the invisibility spell
-				continue
-			var/probby = 3 * GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION)
-			if(M.mind)
-				probby -= (GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking) * 10)
+	return looktime
 
-			probby += 100 * M.encumbrance
-			if (M.stat_roll(STAT_FORTUNE,5,10,TRUE))
-				probby += (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // drop 5% chance for every bit of fortune we're missing
-			if (M.stat_roll(STAT_FORTUNE,5,10))
-				probby -= (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // make it 5% harder for every bit of fortune over 10 that we do have
+/// What a finished look-around spots: hidden mobs, traps, secret doors and tracks.
+/mob/living/proc/finish_look_around()
+	SEND_GLOBAL_SIGNAL(COMSIG_MOB_ACTIVE_PERCEPTION, src)
+	var/tracking_bonus = GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/tracking) * LOOK_AROUND_SPOT_PER_TRACKING
+	for(var/mob/living/M in oview(7, src))
+		if(see_invisible < M.invisibility)
+			continue
+		if(HAS_TRAIT(M, TRAIT_IMPERCEPTIBLE)) // Check if the mob is affected by the invisibility spell
+			continue
+		var/probby = 3 * GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + tracking_bonus
+		if(M.mind)
+			probby -= (GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking) * 10)
 
-			probby = (max(probby, 5))
-			if(prob(probby))
-				found_ping(get_turf(M), client, "hidden")
-				if(M.m_intent == MOVE_INTENT_SNEAK)
-					emote("huh")
-					to_chat(M, "<span class='danger'>[src] sees me! I'm found!</span>")
-					playsound(loc, 'modular_rmh/sound/effects/mgsalert.ogg', 100, FALSE) //found people already emit noise by breaking stealth.
-					M.apply_status_effect(/datum/status_effect/debuff/stealthcd)
-					MOBTIMER_SET(M, MT_FOUNDSNEAK)
-					M.update_sneak_invis(reset = TRUE)
+		probby += 100 * M.encumbrance
+		if (M.stat_roll(STAT_FORTUNE,5,10,TRUE))
+			probby += (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // drop 5% chance for every bit of fortune we're missing
+		if (M.stat_roll(STAT_FORTUNE,5,10))
+			probby -= (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // make it 5% harder for every bit of fortune over 10 that we do have
+
+		probby = (max(probby, 5))
+		if(prob(probby))
+			found_ping(get_turf(M), client, "hidden")
+			if(M.m_intent == MOVE_INTENT_SNEAK)
+				emote("huh")
+				to_chat(M, "<span class='danger'>[src] sees me! I'm found!</span>")
+				playsound(loc, 'modular_rmh/sound/effects/mgsalert.ogg', 100, FALSE) //found people already emit noise by breaking stealth.
+				M.apply_status_effect(/datum/status_effect/debuff/stealthcd)
+				MOBTIMER_SET(M, MT_FOUNDSNEAK)
+				M.update_sneak_invis(reset = TRUE)
+		else
+			if(M.m_intent == MOVE_INTENT_SNEAK)
+				if(M.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
+					to_chat(M, "<span class='warning'>[src] didn't find me... [probby]%</span>")
+				else
+					to_chat(M, "<span class='warning'>[src] didn't find me.</span>")
 			else
-				if(M.m_intent == MOVE_INTENT_SNEAK)
-					if(M.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
-						to_chat(M, "<span class='warning'>[src] didn't find me... [probby]%</span>")
-					else
-						to_chat(M, "<span class='warning'>[src] didn't find me.</span>")
-				else
-					found_ping(get_turf(M), client, "hidden")
+				found_ping(get_turf(M), client, "hidden")
 
-		for(var/obj/O in view(7,src))
-			if(isstructure(O))
-				var/obj/structure/hiding_spot = O
-				var/mob/living/M = hiding_spot.hiddenguy
-				if(M)
-					var/sneak = GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking)
-					var/effective_sneak = 8 + (sneak * 2)
-					if(STAPER >= effective_sneak) // skewed towards the hiding player because there's already a separate, guaranteed way to find hiders.
-						found_ping(get_turf(O), client, "hidden")
-			if(istype(O, /obj/item/restraints/legcuffs/beartrap))
-				var/obj/item/restraints/legcuffs/beartrap/M = O
-				if(isturf(M.loc) && M.armed)
-					found_ping(get_turf(M), client, "trap")
-			if(istype(O, /obj/structure/flora/grass/maneater/real))
-				found_ping(get_turf(O), client, "trap")
-			if(istype(O, /obj/structure/lever/hidden) || istype(O, /obj/structure/door/secret))
-				var/accessor_trait
-				var/hidden_dc
-				if(istype(O, /obj/structure/lever/hidden))
-					var/obj/structure/lever/hidden/lever = O
-					accessor_trait = lever.accessor_trait
-					hidden_dc = lever.hidden_dc
-				else
-					var/obj/structure/door/secret/door = O
-					accessor_trait = door.accessor_trait
-					hidden_dc = door.hidden_dc
-				var/bonuses = (HAS_TRAIT(src, TRAIT_THIEVESGUILD) || HAS_TRAIT(src, TRAIT_ASSASSIN)) ? 2 : 0
-				if(GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + bonuses >= hidden_dc || (accessor_trait && HAS_CHARACTER_TRAIT(src, accessor_trait)))
+	for(var/obj/O in view(7,src))
+		if(isstructure(O))
+			var/obj/structure/hiding_spot = O
+			var/mob/living/M = hiding_spot.hiddenguy
+			if(M)
+				var/sneak = GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking)
+				var/effective_sneak = 8 + (sneak * 2)
+				if(STAPER >= effective_sneak) // skewed towards the hiding player because there's already a separate, guaranteed way to find hiders.
 					found_ping(get_turf(O), client, "hidden")
-		for(var/obj/effect/skill_tracker/potential_track in orange(7, src)) //Can't use view because they're invisible by default.
-			if(!can_see(src, potential_track, 10))
-				continue
-			if(!potential_track.check_reveal(src))
-				continue
-			found_ping(get_turf(potential_track), client, "hidden")
-			potential_track.handle_revealing(src)
+		if(istype(O, /obj/item/restraints/legcuffs/beartrap))
+			var/obj/item/restraints/legcuffs/beartrap/M = O
+			if(isturf(M.loc) && M.armed)
+				found_ping(get_turf(M), client, "trap")
+		if(istype(O, /obj/structure/flora/grass/maneater/real))
+			found_ping(get_turf(O), client, "trap")
+		if(istype(O, /obj/structure/lever/hidden) || istype(O, /obj/structure/door/secret))
+			var/accessor_trait
+			var/hidden_dc
+			if(istype(O, /obj/structure/lever/hidden))
+				var/obj/structure/lever/hidden/lever = O
+				accessor_trait = lever.accessor_trait
+				hidden_dc = lever.hidden_dc
+			else
+				var/obj/structure/door/secret/door = O
+				accessor_trait = door.accessor_trait
+				hidden_dc = door.hidden_dc
+			var/bonuses = (HAS_TRAIT(src, TRAIT_THIEVESGUILD) || HAS_TRAIT(src, TRAIT_ASSASSIN)) ? 2 : 0
+			if(GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + bonuses >= hidden_dc || (accessor_trait && HAS_CHARACTER_TRAIT(src, accessor_trait)))
+				found_ping(get_turf(O), client, "hidden")
+	for(var/obj/effect/skill_tracker/potential_track in orange(7, src)) //Can't use view because they're invisible by default.
+		potential_track.on_look_around(src)
+
+#undef LOOK_AROUND_COOLDOWN
+#undef LOOK_AROUND_BASE_TIME
+#undef LOOK_AROUND_TIME_PER_TRACKING
+#undef LOOK_AROUND_MIN_TIME
+#undef LOOK_AROUND_SPOT_PER_TRACKING
 
 /proc/found_ping(atom/A, client/C, state, duration = 3 SECONDS)
 	if(!A || !C || !state)

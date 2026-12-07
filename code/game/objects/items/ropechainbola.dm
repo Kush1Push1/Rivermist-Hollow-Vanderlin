@@ -1,4 +1,6 @@
 
+#define SPIDER_SILK_UNRAVEL_TIME (2 SECONDS)
+
 /obj/item/rope
 	item_weight = 300 GRAMS
 	name = "rope"
@@ -31,6 +33,29 @@
 	icon_state = "stickyweb3"
 	breakouttime = 12 SECONDS
 	slipouttime = 36 SECONDS
+	/// Strands of plain silk this coil unravels into when pulled apart in hand; 0 means it cannot be.
+	var/silk_yield = 2
+
+/obj/item/rope/spider_silk/tentacle_resin
+	silk_yield = 0
+
+/obj/item/rope/spider_silk/attack_self(mob/user, list/modifiers)
+	. = ..()
+	if(. || !silk_yield)
+		return
+	to_chat(user, span_notice("I start pulling [src] apart into strands."))
+	if(!do_after(user, SPIDER_SILK_UNRAVEL_TIME, src))
+		return TRUE
+	if(QDELETED(src) || loc != user)
+		return TRUE
+	var/strands = silk_yield
+	var/turf/drop_turf = get_turf(user)
+	qdel(src)
+	for(var/i in 1 to strands)
+		user.put_in_hands(new /obj/item/natural/silk(drop_turf))
+	playsound(drop_turf, 'sound/foley/cloth_rip.ogg', 40, TRUE)
+	to_chat(user, span_notice("I unravel the coil into [strands] strands of silk."))
+	return TRUE
 
 /obj/item/rope/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning, bypass_equip_delay_self)
 	. = ..()
@@ -985,3 +1010,5 @@
 			buckled_mob.pixel_y = buckled_mob.base_pixel_y
 			buckled_mob.pixel_x = buckled_mob.base_pixel_x
 			unbuckle_all_mobs(force=1)
+
+#undef SPIDER_SILK_UNRAVEL_TIME

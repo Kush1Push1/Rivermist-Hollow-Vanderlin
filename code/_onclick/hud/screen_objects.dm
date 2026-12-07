@@ -370,6 +370,11 @@
 
 	L.playsound_local(L, 'sound/misc/click.ogg', 100)
 
+	var/list/modifiers = params2list(params)
+	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+		L.place_item_at_feet(L.get_active_held_item())
+		return
+
 	L.dropItemToGround(L.get_active_held_item(), silent = FALSE)
 
 /atom/movable/screen/act_intent
