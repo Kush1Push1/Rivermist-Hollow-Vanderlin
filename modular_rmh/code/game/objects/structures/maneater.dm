@@ -64,6 +64,7 @@
 /datum/defeat_captivity_profile/carrier/maneater
 	stable_key = "maneater_stomach"
 	display_name = "maneater stomach"
+	surrender_line = "The stomach walls close in, warm and slow, and squeeze tight."
 	template_type = /datum/map_template/pocket/defeat_captivity/maneater
 	// The defeat knockout blocks this exit at first. Once it wears off, a captive who reaches the
 	// opening through the guardian vines may climb back out at the parent plant.

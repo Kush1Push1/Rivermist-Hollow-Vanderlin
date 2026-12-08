@@ -167,10 +167,21 @@
 	if(!room)
 		return FALSE
 	to_chat(user, span_notice("I slip down into the dark."))
-	. = room.enter_mob(user, get_turf(src), src)
-	if(. && active_run)
-		active_run.on_member_entered_room(room, user, TRUE)
-	return .
+	return enter_room_with_company(user, room)
+
+/// Enters room with what user pulls, grabs or carries; dragged outsiders join the run as forced entrants.
+/obj/structure/dungeon_entrance/proc/enter_room_with_company(mob/living/user, datum/pocket_dimension/dungeon/room)
+	var/list/atom/movable/company = user.get_passage_company()
+	. = room.enter_mob_with_company(user, get_turf(src), src, null, company)
+	if(!. || !active_run)
+		return
+	active_run.on_member_entered_room(room, user, TRUE)
+	for(var/mob/living/dragged in company)
+		if(QDELETED(dragged) || !room.contains_turf(get_turf(dragged)))
+			continue
+		if(!active_run.is_run_participant(dragged))
+			active_run.add_forced_entrant(dragged)
+		active_run.on_member_entered_room(room, dragged, TRUE)
 
 /obj/structure/dungeon_entrance/proc/handle_grabbed_entry(mob/living/user, obj/item/grabbing/grab_item)
 	if(!istype(user) || !istype(grab_item))

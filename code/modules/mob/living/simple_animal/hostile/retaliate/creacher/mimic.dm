@@ -9,7 +9,7 @@
 	speed = 0
 	maxHealth = 450
 	health = 450
-	gender = NEUTER
+	gender = PLURAL
 	mob_biotypes = NONE
 	base_intents = list(/datum/intent/simple/bite)
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/meat/steak = 2)

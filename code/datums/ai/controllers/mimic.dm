@@ -1,4 +1,5 @@
 /datum/ai_controller/mimic
+	horny_profile_type = /datum/horny_family_profile/beasts/mimic
 	movement_delay = 0.8 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing

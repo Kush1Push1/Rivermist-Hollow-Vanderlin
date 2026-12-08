@@ -604,11 +604,16 @@ All effects don't start immediately, but rather get worse over time; the rate is
 				cause = "\The [thing] bothers me..."
 				break
 
+	// Stay Awake keeps the eyes shut without drifting off; it ends once the eyes open.
+	if(stay_awake && !eyesclosed)
+		stay_awake = FALSE
+	var/trying_to_sleep = eyesclosed && !stay_awake
+
 	//Healing while sleeping in a bed
 	if(stat >= UNCONSCIOUS)
 		var/atom/movable/sleep_surface = get_rest_surface()
 		. |= apply_rest_recovery(sleep_surface?.sleepy || 0.5)
-		if((hydration > 0 || HAS_TRAIT(src, TRAIT_NOHUNGER)) && eyesclosed && !HAS_TRAIT(src, TRAIT_NOSLEEP))
+		if((hydration > 0 || HAS_TRAIT(src, TRAIT_NOHUNGER)) && trying_to_sleep && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 			Sleeping(300)
 		tiredness = 0
 	else if(!IsSleeping() && !HAS_TRAIT(src, TRAIT_NOSLEEP))
@@ -616,7 +621,7 @@ All effects don't start immediately, but rather get worse over time; the rate is
 		var/atom/movable/sleep_surface = get_rest_surface()
 		if(sleep_surface?.sleepy)
 
-			if(eyesclosed && !cant_fall_asleep || (eyesclosed && !(fallingas >= 10 && cant_fall_asleep)))
+			if(trying_to_sleep && !cant_fall_asleep || (trying_to_sleep && !(fallingas >= 10 && cant_fall_asleep)))
 				if(!fallingas)
 					to_chat(src, span_warning("I'll fall asleep soon..."))
 				fallingas++
@@ -631,7 +636,7 @@ All effects don't start immediately, but rather get worse over time; the rate is
 
 				if(fallingas > 15)
 					Sleeping(300)
-			else if(eyesclosed && fallingas >= 10 && cant_fall_asleep)
+			else if(trying_to_sleep && fallingas >= 10 && cant_fall_asleep)
 				if(fallingas != 13)
 					to_chat(src, span_boldwarning("I can't sleep...[cause]"))
 				fallingas -= 5
@@ -639,13 +644,13 @@ All effects don't start immediately, but rather get worse over time; the rate is
 				adjust_energy(sleep_surface.sleepy * (max_energy * 0.01))
 		// Resting on the ground (not sleeping or with eyes closed and about to fall asleep)
 		else if(body_position == LYING_DOWN)
-			if(eyesclosed && !cant_fall_asleep || (eyesclosed && !(fallingas >= 10 && cant_fall_asleep)))
+			if(trying_to_sleep && !cant_fall_asleep || (trying_to_sleep && !(fallingas >= 10 && cant_fall_asleep)))
 				if(!fallingas)
 					to_chat(src, span_warning("I'll fall asleep soon, although a bed would be more comfortable..."))
 				fallingas++
 				if(fallingas > 25)
 					Sleeping(300)
-			else if(eyesclosed && fallingas >= 10 && cant_fall_asleep)
+			else if(trying_to_sleep && fallingas >= 10 && cant_fall_asleep)
 				if(fallingas != 13)
 					to_chat(src, span_boldwarning("I can't sleep...[cause]"))
 				fallingas -= 5
@@ -654,6 +659,21 @@ All effects don't start immediately, but rather get worse over time; the rate is
 		else if(fallingas)
 			fallingas = 0
 		tiredness = min(tiredness + 1, 100)
+
+/// Closes the eyes to rest awake without falling asleep, or opens them again. Returns TRUE on a change.
+/mob/living/carbon/proc/toggle_stay_awake()
+	if(stat != CONSCIOUS || IsSleeping())
+		return FALSE
+	fallingas = 0
+	if(stay_awake && eyesclosed)
+		stay_awake = FALSE
+		set_eyes_closed(FALSE)
+		to_chat(src, span_notice("I open my eyes."))
+		return TRUE
+	stay_awake = TRUE
+	set_eyes_closed(TRUE)
+	to_chat(src, span_notice("I close my eyes and stay awake."))
+	return TRUE
 
 /// Sleep-strength recovery: energy, blood, organic limbs, wounds and toxins. Returns life update flags.
 /mob/living/carbon/proc/apply_rest_recovery(sleepy_mod)
