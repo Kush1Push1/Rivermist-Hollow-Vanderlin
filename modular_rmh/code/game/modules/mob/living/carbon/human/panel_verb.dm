@@ -20,4 +20,4 @@
 	if(choice)
 		if(!open_sex_scene(choice))
 			to_chat(src, span_warning(get_sex_scene_refusal(choice)))
-			
+
