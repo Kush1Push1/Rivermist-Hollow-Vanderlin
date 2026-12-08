@@ -21,6 +21,15 @@
 	resize = active ? SEELIE_SCALE : (1 / SEELIE_SCALE)
 	update_transform()
 	seelie_scale_active = active
+	// The pintle sprite picks its size bucket from the current form.
+	if(getorganslot(ORGAN_SLOT_PENIS))
+		update_body_parts(TRUE)
+
+/// Scale the small form puts on a pintle; 1 at full size or under Grand Glamour.
+/mob/living/carbon/human/proc/get_genital_size_scale()
+	if(seelie_scale_active && !seelie_has_grand_glamour())
+		return SEELIE_SCALE
+	return 1
 
 /mob/living/carbon/human/proc/seelie_ensure_scale()
 	if(!is_seelie())

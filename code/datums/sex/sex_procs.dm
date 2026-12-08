@@ -265,17 +265,7 @@
 
 	var/current_arousal = arousal_data["arousal"] || 0
 	var/current_orgasm_progress = arousal_data["orgasm_progress"] || 0
-	var/state_summary = "feel calm"
-
-	switch(current_arousal)
-		if(1 to 19)
-			state_summary = "feel a little worked up"
-		if(20 to 49)
-			state_summary = "feel lightly aroused"
-		if(50 to 79)
-			state_summary = "feel hot and needy"
-		if(80 to INFINITY)
-			state_summary = "feel desperately aroused"
+	var/state_summary = "feel [arousal_state_words(current_arousal)]"
 
 	if(arousal_component.is_spent())
 		state_summary += ", but spent from recent release"
@@ -286,6 +276,13 @@
 		state_summary += " and close to climax"
 
 	return "[state_summary]."
+
+/// The arousal line a mob reads about itself; null without arousal.
+/mob/living/proc/get_self_arousal_line()
+	var/summary = get_general_sex_state_summary()
+	if(!summary)
+		return null
+	return "I [summary]"
 
 /// Status lines for the panel; examine_rule FALSE uses the older coverage and underwear rule.
 /mob/living/proc/return_character_information(examine_rule = TRUE)

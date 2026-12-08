@@ -401,7 +401,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	var/message = speech_args[SPEECH_MESSAGE]
 	var/language = speech_args[SPEECH_LANGUAGE]
 
-	if(message)
+	if(message && GLOB.speech_autocorrect_enabled)
 		var/list/accent_words = strings("accents/spellcheck.json", "spellcheck")
 		var/mob/living/carbon/human/H
 		if(ismob(source))
@@ -437,7 +437,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/list/species_accent
 		var/special_accent = FALSE
 
-		if(ismob(source))
+		if(GLOB.speech_accents_enabled && ismob(source))
 			human = source
 			var/nativelang = human.dna.species.native_language
 			species_accent = human.dna.species.accent_language

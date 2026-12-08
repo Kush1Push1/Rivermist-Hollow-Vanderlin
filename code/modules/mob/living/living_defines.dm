@@ -258,7 +258,11 @@
 
 	/// If the mob's eyes are closed, blinded
 	var/eyesclosed = FALSE
+	/// Eyes closed on purpose to rest awake; the mob does not drift off to sleep.
+	var/stay_awake = FALSE
 	var/fallingas = 0
+	/// Whether this mob snores on its own while asleep.
+	var/snore_while_asleep = TRUE
 
 	var/bleed_rate = 0 //how much are we bleeding
 	var/bleedsuppress = 0 //for stopping bloodloss, eventually this will be limb-based like bleeding

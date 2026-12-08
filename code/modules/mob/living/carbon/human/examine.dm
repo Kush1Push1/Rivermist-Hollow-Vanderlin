@@ -287,3 +287,9 @@
 
 	if(length(organ_desc))
 		. += span_love("[organ_desc.Join("\n")]")
+
+	// Only the mob itself reads its own arousal.
+	if(user == src)
+		var/self_arousal_line = get_self_arousal_line()
+		if(self_arousal_line)
+			. += span_love(self_arousal_line)
