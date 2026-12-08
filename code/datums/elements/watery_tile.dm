@@ -39,6 +39,12 @@
 
 	if(QDELETED(entered))
 		return
+
+	if(isliving(entered))
+		var/mob/living/living = entered
+		if(living.throwing)
+			return
+
 	if(HAS_TRAIT(entered, TRAIT_IMMERSED))
 		apply_water(entered)
 	if(entered in wet_contents)
@@ -79,3 +85,5 @@
 		living.SoakMob(BELOW_CHEST, dirty_water)
 	else if(water_height == WATER_HEIGHT_ANKLE)
 		living.SoakMob(FEET, dirty_water)
+
+		
