@@ -133,6 +133,8 @@
 	var/turf/snowed_turf
 	var/list/snows_connections = list(list("0", "0", "0", "0"), list("0", "0", "0", "0"), list("0", "0", "0", "0"))
 	var/list/diged = list("2" = 0, "1" = 0, "8" = 0, "4" = 0)
+	/// Arguments the mob_overlay_effect element was last added with. The element is told apart by them, so it comes off with the same ones. //RMH EDITED
+	var/list/overlay_effect_args
 
 /obj/structure/snow/Initialize(mapload, bleed_layers)
 	. = ..()
@@ -244,9 +246,14 @@
 			contained_mobs += contained_machinery
 			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_machinery)
 
-	RemoveElement(/datum/element/mob_overlay_effect)
+	//RMH EDITED START
+	if(overlay_effect_args)
+		_RemoveElement(list(/datum/element/mob_overlay_effect) + overlay_effect_args)
+		overlay_effect_args = null
 	if(replace)
-		AddElement(/datum/element/mob_overlay_effect, bleed_layer * 2.4, -6 + (bleed_layer * 3.5), 100)
+		overlay_effect_args = list(bleed_layer * 2.4, -6 + (bleed_layer * 3.5), 100)
+		_AddElement(list(/datum/element/mob_overlay_effect) + overlay_effect_args)
+	//RMH EDITED END
 		for(var/mob/living/contained_mob as anything in contained_mobs)
 			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_UPDATE, contained_mob)
 		for(var/obj/structure/contained_structure in contained_mobs)

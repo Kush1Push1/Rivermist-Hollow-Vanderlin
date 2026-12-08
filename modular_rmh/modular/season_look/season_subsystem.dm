@@ -29,7 +29,7 @@ SUBSYSTEM_DEF(season)
 	var/sweep_z
 	var/sweep_x
 	var/sweep_y
-	/// REALTIMEOFDAY when the running sweep started.
+	/// REALTIMEOFDAY when the running sweep did its first work; null while it waits. The world sleeps with nobody connected.
 	var/sweep_started
 	var/converted_snowy = 0
 	var/converted_green = 0
@@ -74,6 +74,10 @@ SUBSYSTEM_DEF(season)
 			continue
 		look_levels += z
 	. = ..()
+	if(!length(look_levels))
+		can_fire = FALSE
+		log_world("Season look: off on [SSmapping.config.map_name]. No z-level has the \"[ZTRAIT_WEATHER_STUFF]\" trait in [SSmapping.config.config_filename], so the ground and leaves keep their mapped look and snow does not settle.")
+		return
 	check_season()
 
 /datum/controller/subsystem/season/Recover()
@@ -82,7 +86,9 @@ SUBSYSTEM_DEF(season)
 	applied_leaves = SSseason.applied_leaves
 
 /datum/controller/subsystem/season/stat_entry(msg)
-	if(sweeping)
+	if(!length(look_levels))
+		msg = "Off: no level with the weather trait"
+	else if(sweeping)
 		msg = "Sweeping Z[sweep_z || "-"] row [sweep_y || "-"], [length(levels_left)] levels left"
 	else
 		msg = "Ground: [isnull(applied_snowy) ? "-" : (applied_snowy ? "snowy" : "green")], leaves: [applied_leaves || "-"]"
@@ -99,7 +105,7 @@ SUBSYSTEM_DEF(season)
 
 /// Starts a sweep when the current season wants a look that is neither applied nor being applied.
 /datum/controller/subsystem/season/proc/check_season()
-	if(!initialized || look_frozen)
+	if(!initialized || look_frozen || !length(look_levels))
 		return
 	var/season = get_current_season()
 	var/snowy = season == SEASON_WINTER
@@ -121,7 +127,7 @@ SUBSYSTEM_DEF(season)
 	target_leaves = leaves
 	levels_left = look_levels.Copy()
 	sweep_z = null
-	sweep_started = REALTIMEOFDAY
+	sweep_started = null
 	converted_snowy = 0
 	converted_green = 0
 	leaves_changed = 0
@@ -132,6 +138,8 @@ SUBSYSTEM_DEF(season)
 	if(!sweeping)
 		can_fire = FALSE
 		return
+	if(isnull(sweep_started))
+		sweep_started = REALTIMEOFDAY
 	var/max_x = world.maxx
 	var/max_y = world.maxy
 	while(sweeping)

@@ -22,3 +22,9 @@
 // Season modes read from the season_mode config entry. A forced mode uses one of the SEASON_* values.
 #define SEASON_MODE_ROLLING "rolling"
 #define SEASON_MODE_REAL "real"
+
+// Holiday decorations, read from the holiday_decor config entry. A forced mode uses the id of a holiday.
+#define HOLIDAY_DECOR_AUTO "auto"
+#define HOLIDAY_DECOR_OFF "off"
+/// Id of the winter holidays, see /datum/decor_holiday/winter.
+#define DECOR_HOLIDAY_WINTER "winter"

@@ -2347,9 +2347,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			var/thermal_protection = calculate_thermal_protection(H, loc_temp)
 			var/temp_change = calculate_temperature_change(H, loc_temp, thermal_protection, natural_adjustment)
 			H.adjust_bodytemperature(temp_change)
+			H.bodytemperature_trend = temp_change //RMH EDITED
 		else
 			// Just natural regulation in comfort zone
 			H.adjust_bodytemperature(natural_adjustment)
+			H.bodytemperature_trend = natural_adjustment //RMH EDITED
 
 	// Apply temperature damage and effects
 	handle_temperature_effects(H)

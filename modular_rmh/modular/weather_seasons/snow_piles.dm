@@ -4,6 +4,8 @@
 #define SNOW_MELT_DAMAGE_WEATHER 6
 /// Melt damage per process of a snow pile on a turf warmed by a heat source.
 #define SNOW_MELT_DAMAGE_HEAT 12
+/// What scooping one snowball takes off a pile, in the damage that melting deals.
+#define SNOWBALL_SCOOP_DAMAGE 5
 /// Piles in one drift, picked at random between these.
 #define SNOW_DRIFT_MIN_SIZE 4
 #define SNOW_DRIFT_MAX_SIZE 9
@@ -154,6 +156,24 @@
 	for(var/direction in diged)
 		diged[direction] = FALSE
 
+/// An empty hand packs a snowball out of the pile, which wears the pile down a little.
+/obj/structure/snow/attack_hand(mob/user, list/modifiers)
+	. = ..()
+	if(. || !isliving(user))
+		return
+	var/mob/living/scooper = user
+	if(scooper.cmode || scooper.stat != CONSCIOUS)
+		return
+	var/obj/item/natural/snowball/snowball = new(drop_location())
+	if(!scooper.put_in_active_hand(snowball))
+		qdel(snowball)
+		return
+	scooper.visible_message(span_notice("[scooper] packs a handful of snow into a ball."), span_notice("I pack a handful of snow into a ball."))
+	playsound(src, 'sound/foley/footsteps/ftsnow4.ogg', 40, TRUE)
+	damage_act(SNOWBALL_SCOOP_DAMAGE)
+	return TRUE
+
+#undef SNOWBALL_SCOOP_DAMAGE
 #undef SNOW_MELT_DAMAGE_CLEAR
 #undef SNOW_MELT_DAMAGE_WEATHER
 #undef SNOW_MELT_DAMAGE_HEAT

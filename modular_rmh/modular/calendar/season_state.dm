@@ -17,6 +17,10 @@
 /proc/get_real_month()
 	return text2num(time2text(world.timeofday, "MM"))
 
+/// The current real-world day of the month, 1 to 31.
+/proc/get_real_day()
+	return text2num(time2text(world.timeofday, "DD"))
+
 /// Maps a real-world month to the calendar month of the same season and phase: March is month 1.
 /proc/real_month_to_calendar_month(real_month)
 	return MODULUS(real_month - 3, CALENDAR_MONTHS_PER_YEAR) + 1

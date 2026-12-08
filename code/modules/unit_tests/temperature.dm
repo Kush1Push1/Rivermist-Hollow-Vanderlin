@@ -13,6 +13,9 @@
 		/obj/item/clothing/armor/gambeson/bikini/bra = CLOTHING_WARMTH_LIGHT,
 		/obj/item/clothing/armor/leather/jacket/silk_coat = CLOTHING_WARMTH_PADDED,
 		/obj/item/clothing/neck/snscarf = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/head/gnomecap = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/cloak/savage = CLOTHING_WARMTH_FUR,
+		/obj/item/clothing/armor/gambeson/hunts = CLOTHING_WARMTH_PADDED,
 	)
 	for(var/item_type in expected)
 		var/obj/item/clothing/item = allocate(item_type)

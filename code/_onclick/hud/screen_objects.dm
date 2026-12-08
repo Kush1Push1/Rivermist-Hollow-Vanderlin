@@ -1560,6 +1560,11 @@
 			to_chat(M, "*----*")
 			M.show_self_quirk_summary()
 			to_chat(M, "*--------*")
+			//RMH EDITED START
+			var/body_warmth = M.get_body_warmth_text()
+			if(body_warmth)
+				to_chat(M, body_warmth)
+			//RMH EDITED END
 			if(!length(M.stressors))
 				to_chat(M, span_info("I'm not feeling much of anything right now."))
 			for(var/datum/stress_event/stress_event in M.stressors)

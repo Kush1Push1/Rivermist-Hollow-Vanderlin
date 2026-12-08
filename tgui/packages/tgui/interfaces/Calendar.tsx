@@ -86,7 +86,7 @@ export const Calendar = () => {
     <Window width={620} height={680} title="Calendar" theme="parchment">
       <Window.Content scrollable>
         <div style={pageStyle}>
-          <div style={titleStyle}>The Calendar of the Hollow</div>
+          <div style={titleStyle}>The Calendar of the Duchy</div>
           <div style={subtitleStyle}>
             Year {view_year} {era}
           </div>

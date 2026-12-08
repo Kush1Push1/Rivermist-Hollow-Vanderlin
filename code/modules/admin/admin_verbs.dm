@@ -157,6 +157,7 @@ GLOBAL_LIST_INIT(admin_verbs_fun, list(
 	/client/proc/forceGamemode,
 	/client/proc/run_particle_weather,
 	/client/proc/spawn_weather_tornado_verb, //RMH EDITED
+	/client/proc/cmd_admin_set_holiday_decor, //RMH EDITED
 	/client/proc/show_tip,
 	/client/proc/smite,
 	/client/proc/cmd_assume_direct_control,

@@ -35,6 +35,13 @@
 #define EXPOSURE_STAGE_3 (8 MINUTES)
 /// Exposure stops building here, so recovery never takes longer than this allows.
 #define EXPOSURE_MAX (10 MINUTES)
+// Body temperatures at which the body's own sense of warmth changes, for the self-check.
+// Below BODYTEMP_COLD_DAMAGE_LIMIT it is freezing, above BODYTEMP_HEATSTROKE_LIMIT overheating.
+#define BODYTEMP_FEELS_COLD 26
+#define BODYTEMP_FEELS_CHILLY 34
+#define BODYTEMP_FEELS_HOT 39
+/// Change of body temperature per life tick from which the body notices that it is cooling or warming.
+#define BODYTEMP_NOTICEABLE_TREND 0.1
 /// Least time between two messages about breath turning to vapour.
 #define BREATH_VAPOUR_MESSAGE_COOLDOWN (4 MINUTES)
 //RMH EDITED END
