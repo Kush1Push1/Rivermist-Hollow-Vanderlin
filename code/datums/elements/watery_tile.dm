@@ -85,5 +85,3 @@
 		living.SoakMob(BELOW_CHEST, dirty_water)
 	else if(water_height == WATER_HEIGHT_ANKLE)
 		living.SoakMob(FEET, dirty_water)
-
-		
