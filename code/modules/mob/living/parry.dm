@@ -9,10 +9,12 @@
 	parrying_penalty_timer = addtimer(CALLBACK(src, PROC_REF(remove_parrying_penalty)), duration, TIMER_STOPPABLE)
 
 /mob/living/proc/remove_parrying_penalty()
-	parrying_penalty = 0
+	parrying_penalty = max(0, parrying_penalty - 1)
 	if(parrying_penalty_timer)
 		deltimer(parrying_penalty_timer)
 	parrying_penalty_timer = null
+	if(parrying_penalty > 0)
+		parrying_penalty_timer = addtimer(CALLBACK(src, PROC_REF(remove_parrying_penalty)), PARRYING_PENALTY_COOLDOWN_DURATION, TIMER_STOPPABLE)
 
 /mob/living/proc/get_parrying_score(skill_used = /datum/attribute/skill/combat/unarmed, modifier = 0)
 	var/stun_penalty = 0
