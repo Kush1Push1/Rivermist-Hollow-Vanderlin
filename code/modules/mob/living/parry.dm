@@ -9,12 +9,11 @@
 	parrying_penalty_timer = addtimer(CALLBACK(src, PROC_REF(remove_parrying_penalty)), duration, TIMER_STOPPABLE)
 
 /mob/living/proc/remove_parrying_penalty()
-	parrying_penalty = max(0, parrying_penalty - 1)
+	parrying_penalty = 0
 	if(parrying_penalty_timer)
 		deltimer(parrying_penalty_timer)
 	parrying_penalty_timer = null
-	if(parrying_penalty > 0)
-		parrying_penalty_timer = addtimer(CALLBACK(src, PROC_REF(remove_parrying_penalty)), 3, TIMER_STOPPABLE)
+	to_chat(src, span_info("My hands have rested, so I can parry with full might again."))
 
 /mob/living/proc/get_parrying_score(skill_used = /datum/attribute/skill/combat/unarmed, modifier = 0)
 	var/stun_penalty = 0
